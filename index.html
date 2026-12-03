@@ -3,462 +3,4321 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ShopMaster • NearMe (Kusa Da Ni)</title>
+  <title>NearMe - Find Shops Near You</title>
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Leaflet CSS for OpenStreetMap -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <!-- Lucide Icons with jsDelivr fallback -->
+  <script src="https://unpkg.com/lucide@latest" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js';s.onload=function(){if(window.refreshIcons)window.refreshIcons();};document.head.appendChild(s);"></script>
   <style>
     :root {
-      --primary: #0f766e;
-      --primary-dark: #115e59;
-      --primary-light: #ccfbf1;
-      --accent: #f59e0b;
-      --blue: #2563eb;
-      --red: #dc2626;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --primary: #10B981;
+      --primary-dark: #059669;
+      --primary-light: #D1FAE5;
+      --primary-soft: #ECFDF5;
+      --bg-page: #E2E8F0;
+      --bg-app: #F8FAFC;
+      --surface: #FFFFFF;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --text-light: #94A3B8;
+      --border: #E2E8F0;
+      --danger: #EF4444;
+      --danger-light: #FEE2E2;
+      --warning: #F59E0B;
+      --warning-light: #FEF3C7;
+      --blue: #3B82F6;
+      --blue-light: #DBEAFE;
+      --purple: #8B5CF6;
+      --purple-light: #EDE9FE;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.22);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 9999px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #e2e8f0; display: flex; justify-content: center; align-items: center; min-height: 100dvh; }
 
-    .app-shell {
-      width: 100%; max-width: 430px; height: 100dvh; max-height: 900px;
-      background: var(--bg); position: relative; overflow: hidden;
-      display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
-    }
-    @media (min-width: 480px) {
-      .app-shell { height: 860px; border-radius: 36px; border: 8px solid #1e293b; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    /* Top Bar */
-    .top-bar {
-      background: var(--primary); color: #fff; padding: 10px 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.12); flex-shrink: 0;
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top left, #F1F5F9, #CBD5E1);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
     }
-    .brand-box { display: flex; align-items: center; gap: 8px; }
-    .brand-badge {
-      background: rgba(255,255,255,0.18); padding: 6px; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .brand-title { font-size: 14px; font-weight: 800; line-height: 1.1; }
-    .brand-sub { font-size: 10px; opacity: 0.85; font-weight: 500; }
 
-    .top-controls { display: flex; align-items: center; gap: 6px; }
-    .lang-toggle { display: flex; background: rgba(0,0,0,0.25); padding: 3px; border-radius: 999px; }
+    /* Device Frame */
+    .device-frame {
+      width: 100%;
+      max-width: 414px;
+      height: 844px;
+      max-height: 94vh;
+      background: var(--bg-app);
+      border-radius: 44px;
+      box-shadow: 0 0 0 10px #1E293B, var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 0;
+        background: var(--bg-app);
+      }
+      .device-frame {
+        max-width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .status-bar {
+        display: none !important;
+      }
+    }
+
+    /* iOS Status Bar */
+    .status-bar {
+      height: 44px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: transparent;
+      z-index: 1100;
+      position: relative;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .dynamic-island {
+      width: 110px;
+      height: 28px;
+      background: #0F172A;
+      border-radius: 20px;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 8px;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Icons Utility */
+    .icon-xs { width: 14px; height: 14px; }
+    .icon-sm { width: 18px; height: 18px; }
+    .icon-md { width: 22px; height: 22px; }
+    .text-green { color: var(--primary-dark); }
+    .text-muted { color: var(--text-muted); }
+    .font-bold { font-weight: 800; }
+
+    /* Screens Container */
+    .screens-container {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0.6; }
+      to { opacity: 1; }
+    }
+
+    /* ================= 1. EXPLORE SCREEN ================= */
+    #screen-explore {
+      position: relative;
+      margin-top: -44px;
+      padding-top: 44px;
+    }
+
+    @media (max-width: 480px) {
+      #screen-explore {
+        margin-top: 0;
+        padding-top: 0;
+      }
+    }
+
+    #map {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .leaflet-control-attribution {
+      display: none !important;
+    }
+
+    /* Custom Leaflet Markers */
+    .custom-shop-pin {
+      width: 38px;
+      height: 38px;
+      border-radius: 50% 50% 50% 4px;
+      transform: rotate(-45deg);
+      background: #EF4444;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .custom-shop-pin.selected {
+      background: #DC2626;
+      transform: rotate(-45deg) scale(1.22);
+      z-index: 999 !important;
+    }
+
+    .custom-shop-pin-inner {
+      transform: rotate(45deg);
+      color: #FFFFFF;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shop-here-tag {
+      background: #EF4444;
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+      border: 2px solid #FFFFFF;
+    }
+
+    .user-pulse-pin {
+      width: 20px;
+      height: 20px;
+      background: #2563EB;
+      border: 3px solid #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.28);
+    }
+
+    /* Persistent Top Bar (Language Toggle + Offline Toggle) */
+    .top-utility-bar {
+      position: relative;
+      z-index: 1050;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .lang-toggle-pill {
+      display: inline-flex;
+      background: #E2E8F0;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      gap: 2px;
+    }
+
     .lang-btn {
-      border: none; background: transparent; color: rgba(255,255,255,0.8);
-      font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; cursor: pointer;
-    }
-    .lang-btn.active { background: #fff; color: var(--primary-dark); }
-
-    .net-pill {
-      border: none; border-radius: 999px; padding: 4px 8px; font-size: 10px; font-weight: 700;
-      display: flex; align-items: center; gap: 4px; cursor: pointer; background: #dcfce7; color: #166534;
-    }
-    .net-pill.offline { background: #fef3c7; color: #92400e; }
-
-    .offline-banner {
-      background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 600;
-      padding: 6px 14px; display: none; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid #fde68a; z-index: 999; flex-shrink: 0;
-    }
-    .offline-banner.show { display: flex; }
-
-    /* Screens */
-    .screens-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
-    .screen { display: none; flex: 1; flex-direction: column; overflow: hidden; position: relative; }
-    .screen.active { display: flex; }
-
-    /* Explore Screen (Map + Search + List) */
-    .search-section { background: #fff; padding: 8px 14px; border-bottom: 1px solid var(--border); z-index: 500; flex-shrink: 0; }
-    .search-box {
-      display: flex; align-items: center; gap: 8px; background: var(--bg);
-      border: 1.5px solid var(--border); border-radius: 12px; padding: 7px 10px;
-    }
-    .search-box input { border: none; background: transparent; flex: 1; font-size: 13px; color: var(--text); outline: none; }
-    .clear-btn { border: none; background: transparent; color: var(--muted); cursor: pointer; display: none; }
-    .clear-btn.show { display: flex; }
-
-    .filter-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 7px; }
-    .radius-pills { display: flex; gap: 4px; }
-    .rad-btn {
-      border: 1px solid var(--border); background: #fff; color: var(--muted);
-      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; cursor: pointer;
-    }
-    .rad-btn.active { background: var(--primary-light); color: var(--primary-dark); border-color: var(--primary); }
-    .city-select {
-      border: 1px solid var(--border); background: #fff; border-radius: 8px;
-      font-size: 11px; font-weight: 700; color: var(--text); padding: 3px 6px; outline: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.2s ease;
     }
 
-    .map-box { height: 195px; width: 100%; position: relative; z-index: 1; flex-shrink: 0; }
-    #home-map, #route-map { width: 100%; height: 100%; }
-
-    .map-legend {
-      position: absolute; bottom: 8px; left: 8px; z-index: 500;
-      background: rgba(255,255,255,0.95); padding: 4px 9px; border-radius: 8px;
-      font-size: 10px; font-weight: 700; display: flex; gap: 8px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-    }
-    .dot-blue { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); display: inline-block; margin-right: 4px; }
-    .dot-red { width: 8px; height: 8px; border-radius: 50%; background: var(--red); display: inline-block; margin-right: 4px; }
-
-    .list-header {
-      padding: 8px 14px 4px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
-    }
-    .list-header h2 { font-size: 13px; font-weight: 800; color: var(--text); }
-    .btn-add-mini {
-      border: none; background: var(--primary-light); color: var(--primary-dark);
-      font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
-      display: flex; align-items: center; gap: 4px; cursor: pointer;
+    .lang-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
     }
 
-    .scroll-area { flex: 1; overflow-y: auto; padding: 6px 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .offline-pill-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
 
-    /* Shop Cards */
+    .offline-pill-btn.offline-active {
+      background: var(--warning-light);
+      border-color: var(--warning);
+      color: #B45309;
+    }
+
+    /* Floating Header on Map */
+    .map-floating-header {
+      position: relative;
+      z-index: 500;
+      padding: 10px 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .search-bar-card {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius-pill);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+
+    .search-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    #shop-search-input {
+      border: none;
+      background: transparent;
+      outline: none;
+      flex: 1;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .btn-clear, .btn-filter {
+      border: none;
+      background: var(--bg-app);
+      color: var(--text-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .btn-filter {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Location Pill */
+    .location-pill-container {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .location-pill {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.15s ease;
+    }
+
+    .location-pill:active {
+      transform: scale(0.97);
+    }
+
+    .pin-icon {
+      width: 15px;
+      height: 15px;
+      color: var(--primary);
+    }
+
+    .location-pill-text {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+    }
+
+    .pill-city {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .chevron-icon {
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+    }
+
+    .map-style-btn {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: var(--radius-pill);
+      padding: 6px 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .route-map-style-fab {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      z-index: 520;
+    }
+
+    /* Draggable Bottom Sheet */
+    .bottom-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 52%;
+      background: var(--surface);
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.12);
+      z-index: 600;
+      display: flex;
+      flex-direction: column;
+      transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bottom-sheet.expanded {
+      height: 85%;
+    }
+
+    .bottom-sheet.collapsed {
+      height: 145px;
+    }
+
+    .sheet-drag-handle-zone {
+      padding: 10px 0 6px;
+      display: flex;
+      justify-content: center;
+      cursor: grab;
+      flex-shrink: 0;
+    }
+
+    .drag-bar {
+      width: 40px;
+      height: 4px;
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+
+    .sheet-header {
+      padding: 2px 18px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .sheet-see-all {
+      border: none;
+      background: transparent;
+      color: var(--primary-dark);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    /* Category & Radius Chips */
+    .filter-rows-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 0 18px 10px;
+      flex-shrink: 0;
+    }
+
+    .category-chips-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .category-chips-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .category-chip, .radius-chip {
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .category-chip.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+    }
+
+    .radius-chip {
+      padding: 4px 10px;
+      font-size: 11px;
+    }
+
+    .radius-chip.active {
+      background: #0F172A;
+      color: #FFFFFF;
+      border-color: #0F172A;
+    }
+
+    .chip-icon {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Shops List & Cards */
+    .shops-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .shops-list.scrollable {
+      padding-top: 12px;
+    }
+
     .shop-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-    }
-    .shop-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .shop-name { font-size: 15px; font-weight: 800; color: var(--text); cursor: pointer; }
-    .shop-dist { font-size: 12px; font-weight: 700; color: var(--primary); margin-top: 2px; }
-    .shop-addr { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .card-right-badges { display: flex; align-items: center; gap: 6px; }
-    .price-tag {
-      background: #fef3c7; color: #92400e; font-size: 10px; font-weight: 800;
-      padding: 4px 7px; border-radius: 8px; white-space: nowrap;
-    }
-    .bookmark-btn {
-      border: 1px solid var(--border); background: var(--bg); color: var(--muted);
-      width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-    .bookmark-btn.saved { background: #fef3c7; border-color: #f59e0b; color: #d97706; }
-
-    .product-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 10px; }
-    .prod-chip {
-      background: var(--bg); border: 1px solid var(--border); font-size: 10px;
-      font-weight: 600; padding: 3px 7px; border-radius: 6px; color: var(--text);
-    }
-    .card-actions { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; }
-
-    /* Buttons */
-    .btn {
-      border: none; border-radius: 11px; padding: 9px 10px; font-size: 12px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; text-decoration: none;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
-
-    /* Home Dashboard Tab */
-    .hero-banner {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff; border-radius: 18px; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .hero-banner h3 { font-size: 17px; font-weight: 800; }
-    .hero-banner p { font-size: 12px; opacity: 0.9; margin: 4px 0 10px; }
-    .cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .cat-box {
-      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 4px;
-      text-align: center; font-size: 11px; font-weight: 700; cursor: pointer;
-    }
-    .cat-box span { display: block; font-size: 18px; margin-bottom: 4px; }
-
-    /* Orders & Profile Tabs */
-    .order-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 12px; }
-    .status-pill {
-      display: inline-block; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
-      background: #dcfce7; color: #166534;
-    }
-    .profile-box {
-      background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 18px; text-align: center;
-    }
-    .avatar-circle {
-      width: 64px; height: 64px; border-radius: 50%; background: var(--primary-light); color: var(--primary-dark);
-      font-size: 22px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px;
-    }
-    .menu-row {
-      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
-      display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; cursor: pointer;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, transform 0.15s ease;
     }
 
-    /* Sub-header & Route Screen */
-    .sub-header {
-      background: #fff; padding: 9px 14px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 600; flex-shrink: 0;
+    .shop-card:hover {
+      border-color: var(--primary);
     }
-    .back-btn {
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      padding: 5px 9px; border-radius: 9px; font-size: 12px; font-weight: 700;
-      display: flex; align-items: center; gap: 4px; cursor: pointer;
-    }
-    .sub-title { font-size: 14px; font-weight: 800; flex: 1; text-align: center; }
 
-    .route-map-wrap { flex: 1; min-height: 190px; position: relative; }
-    .route-panel {
-      background: #fff; border-top-left-radius: 20px; border-top-right-radius: 20px;
-      padding: 12px 14px; box-shadow: 0 -6px 20px rgba(0,0,0,0.1); z-index: 600;
-      display: flex; flex-direction: column; gap: 8px; max-height: 58%; overflow-y: auto;
+    .shop-card-top {
+      display: flex;
+      gap: 12px;
+      cursor: pointer;
     }
-    .mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .mode-btn {
-      border: 1.5px solid var(--border); background: var(--bg); border-radius: 11px;
-      padding: 6px 4px; text-align: center; cursor: pointer;
-    }
-    .mode-btn.active { border-color: var(--blue); background: #eff6ff; color: var(--blue); }
-    .mode-btn .m-icon { font-size: 15px; display: block; }
-    .mode-btn .m-label { font-size: 10px; font-weight: 800; display: block; }
-    .mode-btn .m-time { font-size: 10px; font-weight: 700; color: var(--muted); }
 
-    .route-summary-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      background: #f0fdf4; border: 1px solid #bbf7d0; padding: 8px 12px; border-radius: 12px;
+    .shop-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #E2E8F0;
+      flex-shrink: 0;
     }
-    .rs-big { font-size: 15px; font-weight: 800; color: #166534; }
-    .rs-sub { font-size: 11px; color: #15803d; font-weight: 600; }
 
-    .nav-banner {
-      background: #1e293b; color: #fff; border-radius: 12px; padding: 10px;
-      display: flex; align-items: center; gap: 9px;
+    .shop-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-    .turn-arrow-box {
-      width: 36px; height: 36px; border-radius: 10px; background: var(--blue);
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .nav-step-text { flex: 1; font-size: 12px; font-weight: 700; line-height: 1.3; }
-    .tts-btn {
-      border: none; background: rgba(255,255,255,0.18); color: #fff;
-      width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-    .steps-list { display: flex; flex-direction: column; gap: 5px; }
-    .step-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 7px 10px; border-radius: 9px; background: var(--bg); border: 1px solid var(--border); font-size: 11px; cursor: pointer;
-    }
-    .step-item.active { border-color: var(--blue); background: #eff6ff; font-weight: 700; }
 
-    /* Arrived Screen */
-    .arrived-wrap {
-      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 20px; text-align: center; gap: 12px; background: #fff;
+    .shop-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
     }
-    .arrived-circle {
-      width: 68px; height: 68px; border-radius: 50%; background: #dcfce7; color: #16a34a;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .stars-row { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
-    .star-btn { font-size: 28px; background: none; border: none; cursor: pointer; color: #cbd5e1; }
-    .star-btn.lit { color: #f59e0b; }
 
-    /* BOTTOM NAVIGATION BAR (5 TABS) */
+    .shop-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-bookmark {
+      border: none;
+      background: var(--bg-app);
+      color: var(--text-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .btn-bookmark.saved {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .shop-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .badge-cat {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .shop-address-line {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .matched-product-pill {
+      background: #FEF3C7;
+      color: #92400E;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .shop-card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 8px;
+      border-top: 1px solid #F1F5F9;
+      padding-top: 9px;
+    }
+
+    .btn-shop-action {
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text-main);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn-shop-action.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* ================= 2. HOME SCREEN ================= */
+    .page-header {
+      padding: 14px 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .logo-text {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      letter-spacing: -0.5px;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .sub-text {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .icon-circle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .home-scroll-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .explore-banner-card {
+      background: linear-gradient(135deg, #10B981 0%, #047857 100%);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
+      cursor: pointer;
+    }
+
+    .banner-info h3 {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .banner-info p {
+      font-size: 12.5px;
+      opacity: 0.92;
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+
+    .btn-banner {
+      background: #FFFFFF;
+      color: var(--primary-dark);
+      border: none;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .banner-icon-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .banner-icon {
+      width: 28px;
+      height: 28px;
+      color: #FFFFFF;
+    }
+
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-title-row h2 {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .btn-link {
+      border: none;
+      background: transparent;
+      color: var(--primary-dark);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .home-category-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .home-cat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .home-cat-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .home-cat-card span {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .cat-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cat-icon-box.groceries { background: #DCFCE7; color: #15803D; }
+    .cat-icon-box.food { background: #FEF3C7; color: #B45309; }
+    .cat-icon-box.pharmacy { background: #DBEAFE; color: #1D4ED8; }
+    .cat-icon-box.beauty { background: #FCE7F3; color: #BE185D; }
+
+    #home-shops-list {
+      padding: 0;
+      overflow: visible;
+    }
+
+    /* ================= 4. ORDERS SCREEN ================= */
+    .orders-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .order-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .order-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .order-id {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .order-status-badge {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .status-pending { background: var(--warning-light); color: #B45309; }
+    .status-on_the_way { background: var(--blue-light); color: #1D4ED8; }
+    .status-delivered { background: var(--primary-light); color: var(--primary-dark); }
+
+    .order-shop-name {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .order-items {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .order-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #F1F5F9;
+      padding-top: 10px;
+    }
+
+    .order-total {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .btn-track-order {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-light);
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ================= 5. PROFILE SCREEN ================= */
+    .profile-scroll-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .avatar-ring {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--primary), #34D399);
+      margin-bottom: 12px;
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #FFFFFF;
+    }
+
+    .profile-name {
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .profile-location {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      margin-bottom: 14px;
+    }
+
+    .pin-icon-sm {
+      width: 14px;
+      height: 14px;
+      color: var(--primary);
+    }
+
+    .btn-edit-profile {
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .section-heading {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    .menu-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .menu-item {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #F1F5F9;
+      background: var(--surface);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .menu-item:last-child {
+      border-bottom: none;
+    }
+
+    .menu-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menu-icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .menu-icon-box.green {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .menu-icon-box.red {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    .text-red {
+      color: var(--danger);
+    }
+
+    .menu-arrow {
+      width: 18px;
+      height: 18px;
+      color: var(--text-light);
+    }
+
+    /* ================= BOTTOM NAVIGATION BAR ================= */
     .bottom-nav {
-      background: #ffffff; border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-      z-index: 1100; flex-shrink: 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.04);
-    }
-    .nav-tab {
-      border: none; background: transparent; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px; font-size: 10px; font-weight: 700; padding: 4px 2px; cursor: pointer; position: relative;
-    }
-    .nav-tab.active { color: var(--primary); }
-    .nav-tab.active .nav-pill-bg {
-      background: var(--primary-light); padding: 3px 12px; border-radius: 999px;
-    }
-    .nav-pill-bg { padding: 3px 12px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
-    .nav-badge {
-      position: absolute; top: 1px; right: 16px; background: var(--red); color: #fff;
-      font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 999px;
+      height: 70px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 0 6px 6px;
+      z-index: 800;
+      flex-shrink: 0;
     }
 
-    /* Modal & Toast */
-    .modal-bg { position: absolute; inset: 0; background: rgba(15,23,42,0.6); z-index: 2000; display: none; align-items: flex-end; }
-    .modal-bg.show { display: flex; }
-    .modal-card { background: #fff; width: 100%; border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
-    .form-input { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 13px; outline: none; }
-    .toast {
-      position: absolute; bottom: 72px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 999px;
-      font-size: 11px; font-weight: 700; z-index: 3000; opacity: 0; pointer-events: none; transition: 0.25s; white-space: nowrap;
+    .nav-tab {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-light);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 0;
+      transition: color 0.2s ease;
     }
-    .toast.show { opacity: 1; }
+
+    .nav-tab.active {
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .nav-icon {
+      width: 21px;
+      height: 21px;
+    }
+
+    /* ================= MODALS ================= */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 1200;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      background: var(--surface);
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      padding: 18px 20px 28px;
+      max-height: 88%;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-sheet.large {
+      height: 88%;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-shrink: 0;
+    }
+
+    .modal-header h3 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .btn-close-modal {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .location-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .loc-opt-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-app);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .loc-opt-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .loc-opt-btn strong {
+      display: block;
+      font-size: 13.5px;
+      color: var(--text-main);
+    }
+
+    .loc-opt-btn p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .opt-icon.green {
+      color: var(--primary-dark);
+      flex-shrink: 0;
+    }
+
+    .add-shop-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .pin-map-container {
+      position: relative;
+      height: 170px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    #add-shop-map {
+      width: 100%;
+      height: 100%;
+    }
+
+    .pin-map-hint {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 500;
+      background: rgba(15, 23, 42, 0.82);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pin-coords-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      z-index: 500;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text-main);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    #form-add-shop {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .btn-submit-green {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .track-order-body {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    .track-order-details {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tracking-pipeline {
+      display: flex;
+      flex-direction: column;
+      padding: 4px 6px;
+    }
+
+    .track-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0.45;
+    }
+
+    .track-step.completed {
+      opacity: 1;
+    }
+
+    .step-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--bg-app);
+      border: 2px solid var(--border);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .track-step.completed .step-circle {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .track-line {
+      width: 2px;
+      height: 22px;
+      background: var(--border);
+      margin-left: 15px;
+    }
+
+    .track-line.completed {
+      background: var(--primary);
+    }
+
+    .btn-advance-status {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--primary);
+      border-radius: var(--radius-pill);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* ================= IN-APP SCREEN 2: SHOP DETAIL ================= */
+    .detail-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 24px;
+    }
+
+    .detail-hero {
+      position: relative;
+      height: 190px;
+      background: #E2E8F0;
+    }
+
+    .detail-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .btn-back-floating {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+    }
+
+    .detail-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .detail-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .detail-title {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .btn-claim-shop {
+      border: 1px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-claim-shop.claimed {
+      background: #0F172A;
+      border-color: #0F172A;
+      color: #FFFFFF;
+    }
+
+    .detail-cta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 10px;
+    }
+
+    .product-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .product-item-name {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .product-item-price {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    /* ================= IN-APP SCREEN 3: ROUTE NAVIGATION ================= */
+    #screen-route {
+      background: var(--bg-app);
+    }
+
+    .route-top-bar {
+      background: var(--surface);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      z-index: 600;
+      flex-shrink: 0;
+    }
+
+    .btn-route-back {
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .route-destination-label {
+      font-size: 13.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      text-align: center;
+    }
+
+    .route-map-wrapper {
+      position: relative;
+      flex: 1;
+      min-height: 220px;
+    }
+
+    #route-map {
+      width: 100%;
+      height: 100%;
+    }
+
+    .turn-banner-card {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      z-index: 500;
+      background: #0F172A;
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .turn-arrow-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .turn-instruction-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .turn-step-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #6EE7B7;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .turn-main-instruction {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+
+    .btn-tts-speaker {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-tts-speaker:active {
+      background: var(--primary);
+    }
+
+    .route-bottom-panel {
+      background: var(--surface);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 14px 16px 16px;
+      box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.12);
+      z-index: 600;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 48%;
+      overflow-y: auto;
+    }
+
+    .route-modes-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .route-mode-btn {
+      border: 1.5px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 7px 6px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .route-mode-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .route-metrics-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-app);
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .route-source-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .route-source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-light);
+    }
+
+    .route-source-pill.cached {
+      background: var(--blue-light);
+      color: #1D4ED8;
+      border-color: #BFDBFE;
+    }
+
+    .route-source-pill.offline {
+      background: var(--warning-light);
+      color: #B45309;
+      border-color: #FDE68A;
+    }
+
+    .btn-voice-studio-mini {
+      border: 1px solid var(--primary-light);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    /* ================= HAUSA VOICE STUDIO MODAL ================= */
+    .voice-studio-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 8px;
+    }
+
+    .voice-phrase-card {
+      background: var(--bg-app);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .voice-phrase-card.recorded {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .voice-phrase-card.recording {
+      border-color: var(--danger);
+      background: var(--danger-light);
+    }
+
+    .voice-phrase-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .voice-phrase-ha {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .voice-phrase-en {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .voice-status-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: #E2E8F0;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .voice-phrase-card.recorded .voice-status-tag {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .voice-phrase-card.recording .voice-status-tag {
+      background: var(--danger);
+      color: #FFFFFF;
+      animation: pulseRec 1s infinite;
+    }
+
+    @keyframes pulseRec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .voice-phrase-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-rec-action {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-main);
+      padding: 7px 11px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .btn-rec-action.record {
+      background: #0F172A;
+      border-color: #0F172A;
+      color: #FFFFFF;
+    }
+
+    .btn-rec-action.stop {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-rec-action.play {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-rec-action.danger {
+      color: var(--danger);
+      border-color: var(--danger-light);
+    }
+
+    .route-steps-mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 92px;
+      overflow-y: auto;
+    }
+
+    .route-step-row {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .route-step-row.active-step {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .route-action-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 8px;
+    }
+
+    /* ================= IN-APP SCREEN 4: ARRIVED (KA ISO) ================= */
+    #screen-arrived {
+      background: var(--surface);
+      padding: 24px 20px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow-y: auto;
+    }
+
+    .arrived-badge-circle {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.25);
+    }
+
+    .arrived-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .arrived-shop-card {
+      width: 100%;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin: 16px 0;
+    }
+
+    .star-rating-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .star-btn {
+      border: none;
+      background: transparent;
+      font-size: 28px;
+      cursor: pointer;
+      color: #CBD5E1;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .star-btn.active {
+      color: #F59E0B;
+      transform: scale(1.15);
+    }
+
+    /* Toast Notification */
+    .toast-banner {
+      position: absolute;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
 
-<div class="app-shell">
-  <!-- TOP BAR -->
-  <header class="top-bar">
-    <div class="brand-box">
-      <div class="brand-badge"><i data-lucide="navigation" style="width:17px;height:17px;"></i></div>
-      <div>
-        <div class="brand-title">ShopMaster • <span data-i18n="nearMe">Near Me</span></div>
-        <div class="brand-sub" data-i18n="findShopNearMe">Find Shop Near Me</div>
+  <!-- App Wrapper / Phone Mockup Frame -->
+  <div class="device-frame">
+    
+    <!-- Toast Notification -->
+    <div id="toast-banner" class="toast-banner">Action completed</div>
+
+    <!-- Status Bar (9:41) -->
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <div class="dynamic-island"></div>
+      <div class="status-icons">
+        <i data-lucide="signal" class="icon-sm"></i>
+        <i data-lucide="wifi" class="icon-sm"></i>
+        <i data-lucide="battery" class="icon-sm"></i>
       </div>
     </div>
 
-    <div class="top-controls">
-      <div class="lang-toggle">
-        <button class="lang-btn active" id="btn-lang-en" onclick="setLang('en')">English</button>
-        <button class="lang-btn" id="btn-lang-ha" onclick="setLang('ha')">Hausa</button>
+    <!-- PERSISTENT TOP LANGUAGE & OFFLINE BAR -->
+    <div class="top-utility-bar">
+      <div class="brand-mini">
+        <i data-lucide="map-pin" class="icon-xs"></i>
+        <span data-i18n="near_me">Near Me</span>
       </div>
-      <button class="net-pill" id="net-toggle-btn" onclick="toggleOffline()">
-        <span>●</span> <span id="net-label">Online</span>
+
+      <!-- [English | Hausa] Instant Toggle -->
+      <div class="lang-toggle-pill" role="group" aria-label="Language Toggle">
+        <button class="lang-btn active" id="lang-en" onclick="setLanguage('en')">English</button>
+        <button class="lang-btn" id="lang-ha" onclick="setLanguage('ha')">Hausa</button>
+      </div>
+
+      <!-- Offline / Low Network Cache Simulator -->
+      <button class="offline-pill-btn" id="btn-offline-toggle" onclick="toggleOfflineMode()" title="Simulate Kano low network & test cached route">
+        <i data-lucide="wifi" class="icon-xs" id="offline-icon"></i>
+        <span id="offline-label">Online</span>
       </button>
     </div>
-  </header>
 
-  <!-- OFFLINE BANNER -->
-  <div class="offline-banner" id="offline-banner">
-    <span id="offline-msg">Offline Mode: Cached Kano/Abuja/Lagos map + last route</span>
-    <span style="font-weight:800;">Kano • Abuja • Lagos</span>
-  </div>
+    <!-- MAIN APP SCREENS CONTAINER -->
+    <main class="screens-container">
+      
+      <!-- 1. EXPLORE SCREEN (NEARME HOME: MAP + SEARCH + RADIUS + LIST) -->
+      <section id="screen-explore" class="screen active">
+        <!-- Leaflet Map Container -->
+        <div id="map"></div>
 
-  <!-- ALL SCREENS -->
-  <div class="screens-wrap">
+        <!-- Floating Top Header: Search Bar & Location Pill -->
+        <div class="map-floating-header">
+          <!-- Search Bar -->
+          <div class="search-bar-card">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="shop-search-input" placeholder="Search shops or products (e.g. Indomie, Musa Shop)">
+            <button id="btn-search-clear" class="btn-clear hidden"><i data-lucide="x" class="icon-xs"></i></button>
+            <button class="btn-filter" id="btn-toggle-sheet" title="Toggle List"><i data-lucide="sliders-horizontal" class="icon-sm"></i></button>
+          </div>
 
-    <!-- TAB 1: HOME DASHBOARD -->
-    <section class="screen" id="screen-dashboard">
-      <div class="scroll-area">
-        <div class="hero-banner">
-          <div>
-            <h3 data-i18n="exploreMapTitle">Explore Map View</h3>
-            <p data-i18n="exploreMapSub">Find shops within 5km with live OSRM in-app routes.</p>
-            <button class="btn" style="background:#fff;color:var(--primary-dark);padding:7px 12px;" onclick="switchTab('screen-explore')">
-              <span data-i18n="openMapBtn">Open Map</span>
+          <!-- Location Pill, Street/Satellite Toggle & Quick Add Shop -->
+          <div class="location-pill-container">
+            <button class="location-pill" id="btn-location-selector">
+              <i data-lucide="map-pin" class="pin-icon"></i>
+              <div class="location-pill-text">
+                <span class="pill-city" id="current-city-label">Gezawa, Kano</span>
+              </div>
+              <i data-lucide="chevron-down" class="chevron-icon"></i>
+            </button>
+
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button class="map-style-btn" id="btn-map-style-explore" onclick="toggleMapStyle()" title="Switch Street / Satellite">
+                <i data-lucide="layers" class="icon-xs"></i>
+                <span class="map-style-label">Satellite</span>
+              </button>
+
+              <button class="location-pill" onclick="openAddShopModal()" style="background: var(--primary); color: #fff; border-color: var(--primary);">
+                <i data-lucide="plus" class="icon-xs"></i>
+                <span style="font-size: 11.5px; font-weight: 800;" data-i18n="add_shop">Add Shop</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Draggable Bottom Sheet -->
+        <div class="bottom-sheet" id="explore-bottom-sheet">
+          <div class="sheet-drag-handle-zone" id="sheet-handle">
+            <div class="drag-bar"></div>
+          </div>
+
+          <div class="sheet-header">
+            <h2 class="sheet-title" id="sheet-shops-count">Find Shop Near Me (6)</h2>
+            <button class="sheet-see-all" id="btn-see-all"><span data-i18n="near_me">Near Me</span> <i data-lucide="chevron-up" class="icon-xs"></i></button>
+          </div>
+
+          <!-- Radius + Category Filter Chips -->
+          <div class="filter-rows-wrap">
+            <!-- Radius Chips: 1km, 2km, 5km, 10km -->
+            <div class="category-chips-scroll">
+              <span style="font-size:11px; font-weight:800; color:var(--text-muted); align-self:center; margin-right:2px;" data-i18n="distance">Distance:</span>
+              <button class="radius-chip" data-radius="1">1km</button>
+              <button class="radius-chip" data-radius="2">2km</button>
+              <button class="radius-chip active" data-radius="5">5km</button>
+              <button class="radius-chip" data-radius="10">10km</button>
+            </div>
+
+            <!-- Category Chips -->
+            <div class="category-chips-scroll">
+              <button class="category-chip active" data-category="All">All</button>
+              <button class="category-chip" data-category="Groceries"><i data-lucide="shopping-basket" class="chip-icon"></i> Groceries</button>
+              <button class="category-chip" data-category="Food"><i data-lucide="cake" class="chip-icon"></i> Food</button>
+              <button class="category-chip" data-category="Pharmacy"><i data-lucide="pill" class="chip-icon"></i> Pharmacy</button>
+              <button class="category-chip" data-category="Beauty"><i data-lucide="sparkles" class="chip-icon"></i> Beauty</button>
+            </div>
+          </div>
+
+          <!-- Nearby Shops Cards List -->
+          <div class="shops-list" id="nearby-shops-list">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 1B. IN-APP SCREEN 2: SHOP DETAIL SCREEN -->
+      <section id="screen-shop-detail" class="screen">
+        <div class="detail-scroll">
+          <div class="detail-hero">
+            <img id="detail-shop-photo" src="" alt="Shop">
+            <button class="btn-back-floating" onclick="switchScreen('screen-explore')">
+              <i data-lucide="arrow-left" class="icon-xs"></i>
+              <span data-i18n="back">Back</span>
             </button>
           </div>
-          <i data-lucide="map" style="width:42px;height:42px;opacity:0.9;flex-shrink:0;"></i>
+          <div class="detail-body">
+            <div class="detail-header-row">
+              <div>
+                <h2 class="detail-title" id="detail-shop-name">Musa Shop</h2>
+                <p class="sub-text" id="detail-shop-meta">Groceries • 200m from you</p>
+              </div>
+              <button class="btn-claim-shop" id="btn-claim-shop" onclick="toggleClaimShop()">
+                <span data-i18n="claim_shop">Claim Shop</span>
+              </button>
+            </div>
+
+            <p class="sub-text" id="detail-shop-address">Market Square, Gezawa Kano</p>
+
+            <!-- Action Buttons: Call Shop + Show Direction (Nuna Hanya) -->
+            <div class="detail-cta-grid">
+              <a href="tel:+2348012345671" id="detail-call-btn" class="btn-shop-action">
+                <i data-lucide="phone" class="icon-sm"></i>
+                <span data-i18n="call_shop">Call Shop</span>
+              </a>
+              <button id="detail-direction-btn" class="btn-shop-action primary">
+                <i data-lucide="navigation" class="icon-sm"></i>
+                <span data-i18n="show_direction">Show Direction</span>
+              </button>
+            </div>
+
+            <div class="section-title-row" style="margin-top: 6px;">
+              <h3 style="font-size: 15px; font-weight: 800;" id="detail-products-heading">Available Products</h3>
+            </div>
+            <div id="detail-products-list" style="display:flex; flex-direction:column; gap:8px;">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1C. IN-APP SCREEN 3: LIVE OSRM ROUTE & TURN-BY-TURN NAVIGATION -->
+      <section id="screen-route" class="screen">
+        <div class="route-top-bar">
+          <button class="btn-route-back" onclick="switchScreen('screen-explore')">
+            <i data-lucide="arrow-left" class="icon-xs"></i>
+            <span data-i18n="back">Back</span>
+          </button>
+          <div class="route-destination-label" id="route-dest-name">Musa Shop</div>
+          <a href="#" id="route-top-call" class="btn-route-back" style="background:var(--primary-soft); color:var(--primary-dark); border-color:var(--primary-light); text-decoration:none;">
+            <i data-lucide="phone" class="icon-xs"></i>
+            <span data-i18n="call_shop">Call Shop</span>
+          </a>
         </div>
 
-        <h3 style="font-size:13px;font-weight:800;" data-i18n="quickSearchTitle">Quick Search</h3>
-        <div class="cat-grid">
-          <div class="cat-box" onclick="quickFilter('Indomie')"><span>🍜</span>Indomie</div>
-          <div class="cat-box" onclick="quickFilter('Shinkafa')"><span>🍚</span>Shinkafa</div>
-          <div class="cat-box" onclick="quickFilter('Paracetamol')"><span>💊</span>Pharmacy</div>
-          <div class="cat-box" onclick="quickFilter('')"><span>🏪</span><span data-i18n="allShops">All Shops</span></div>
+        <div class="route-map-wrapper">
+          <div id="route-map"></div>
+
+          <button class="map-style-btn route-map-style-fab" onclick="toggleMapStyle()" title="Switch Street / Satellite">
+            <i data-lucide="layers" class="icon-xs"></i>
+            <span class="map-style-label">Satellite</span>
+          </button>
+
+          <!-- Big Turn-by-Turn Banner + Voice Speaker -->
+          <div class="turn-banner-card">
+            <div class="turn-arrow-box" id="turn-arrow-icon">
+              <i data-lucide="corner-up-left" class="icon-md"></i>
+            </div>
+            <div class="turn-instruction-text">
+              <div class="turn-step-badge" id="turn-step-counter">STEP 1 OF 4</div>
+              <div class="turn-main-instruction" id="turn-main-text">Turn left to Emir Road - 100m</div>
+            </div>
+            <button class="btn-tts-speaker" onclick="speakCurrentDirection()" title="Read Direction Aloud">
+              <i data-lucide="volume-2" class="icon-sm"></i>
+            </button>
+          </div>
         </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
-          <h3 style="font-size:13px;font-weight:800;" data-i18n="nearMe">Near Me</h3>
-          <button style="border:none;background:none;color:var(--primary);font-size:12px;font-weight:700;cursor:pointer;" onclick="switchTab('screen-explore')" data-i18n="viewOnMap">View on map &gt;</button>
-        </div>
-        <div id="dashboard-shops-list" style="display:flex;flex-direction:column;gap:10px;"></div>
-      </div>
-    </section>
-
-    <!-- TAB 2: EXPLORE (MAP + SEARCH + SHOP LIST) -->
-    <section class="screen active" id="screen-explore">
-      <div class="search-section">
-        <div class="search-box">
-          <i data-lucide="search" style="width:15px;height:15px;color:#64748b;"></i>
-          <input type="text" id="search-input" placeholder="Search 'Indomie', 'Shinkafa', 'Shop'..." oninput="renderExplore()">
-          <button class="clear-btn" id="clear-search" onclick="clearSearch()"><i data-lucide="x" style="width:15px;height:15px;"></i></button>
-        </div>
-
-        <div class="filter-row">
-          <div class="radius-pills">
-            <button class="rad-btn" data-km="1" onclick="setRadius(1)">1km</button>
-            <button class="rad-btn" data-km="2" onclick="setRadius(2)">2km</button>
-            <button class="rad-btn active" data-km="5" onclick="setRadius(5)">5km</button>
-            <button class="rad-btn" data-km="10" onclick="setRadius(10)">10km</button>
+        <div class="route-bottom-panel">
+          <!-- 3 Mode Buttons: Walking / Keke / Driving -->
+          <div class="route-modes-row">
+            <button class="route-mode-btn" data-route-mode="walk" onclick="changeRouteMode('walk')">
+              <span>🚶 <span data-i18n="walking">Walking</span></span>
+              <span id="mode-eta-walk">-- min</span>
+            </button>
+            <button class="route-mode-btn active" data-route-mode="keke" onclick="changeRouteMode('keke')">
+              <span>🛺 <span data-i18n="keke">Keke</span></span>
+              <span id="mode-eta-keke">-- min</span>
+            </button>
+            <button class="route-mode-btn" data-route-mode="drive" onclick="changeRouteMode('drive')">
+              <span>🚗 <span data-i18n="driving">Driving</span></span>
+              <span id="mode-eta-drive">-- min</span>
+            </button>
           </div>
 
-          <select class="city-select" id="city-select" onchange="changeCity(this.value)">
-            <option value="kano">Kano (Gezawa)</option>
-            <option value="abuja">Abuja (Wuse)</option>
-            <option value="lagos">Lagos (Yaba)</option>
-          </select>
+          <!-- Distance & ETA Summary -->
+          <div class="route-metrics-strip">
+            <span><span data-i18n="distance">Distance</span>: <strong id="route-distance-val" class="text-green">200m</strong></span>
+            <span id="route-eta-val" class="text-green">2 min by Keke</span>
+          </div>
+
+          <!-- Route Engine Source Pill (OSRM Live / Local Cache / Offline Estimate) -->
+          <div class="route-source-row">
+            <span class="route-source-pill" id="route-source-badge">⚡ OSRM Live (Free)</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button class="btn-voice-studio-mini" onclick="openVoiceStudioModal()" title="Record your own Hausa voice">
+                <i data-lucide="mic" class="icon-xs"></i>
+                <span id="route-voice-count-label">Record (0/7)</span>
+              </button>
+              <span style="color:var(--text-muted);" id="route-cache-count-label">0 cached</span>
+            </div>
+          </div>
+
+          <!-- Turn-by-turn steps list -->
+          <div class="route-steps-mini-list" id="route-steps-list">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Start Route (Next Step) & You Have Arrived (Ka Iso) -->
+          <div class="route-action-buttons">
+            <button class="btn-shop-action" onclick="advanceNavigationStep()">
+              <i data-lucide="navigation-2" class="icon-xs"></i>
+              <span data-i18n="start_route">Start Route</span>
+            </button>
+            <button class="btn-shop-action primary" onclick="openArrivedScreen()">
+              <i data-lucide="check-circle" class="icon-xs"></i>
+              <span data-i18n="you_have_arrived">You Have Arrived</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1D. IN-APP SCREEN 4: ARRIVED SCREEN (KA ISO + RATE SHOP) -->
+      <section id="screen-arrived" class="screen">
+        <div>
+          <div class="arrived-badge-circle">
+            <i data-lucide="check-circle-2" style="width: 46px; height: 46px;"></i>
+          </div>
+          <h1 class="arrived-title" data-i18n="you_have_arrived">You Have Arrived</h1>
+          <p class="sub-text" id="arrived-subtitle">Shop is Here • Musa Shop</p>
+
+          <div class="arrived-shop-card">
+            <h3 id="arrived-shop-name" style="font-size: 18px; font-weight: 800;">Musa Shop</h3>
+            <p class="sub-text" id="arrived-shop-address" style="margin-top: 4px;">Market Square, Gezawa Kano</p>
+
+            <div style="margin-top: 14px; font-size: 13px; font-weight: 700;" id="rate-prompt-text">
+              Rate your visit / Yi wa shagon maki:
+            </div>
+            <div class="star-rating-row" id="arrived-stars">
+              <button class="star-btn active" onclick="rateShopStar(1)">★</button>
+              <button class="star-btn active" onclick="rateShopStar(2)">★</button>
+              <button class="star-btn active" onclick="rateShopStar(3)">★</button>
+              <button class="star-btn active" onclick="rateShopStar(4)">★</button>
+              <button class="star-btn active" onclick="rateShopStar(5)">★</button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px; width:100%;">
+            <a href="tel:+2348012345671" id="arrived-call-btn" class="btn-shop-action" style="padding:13px;">
+              <i data-lucide="phone" class="icon-sm"></i>
+              <span data-i18n="call_shop">Call Shop</span>
+            </a>
+            <button class="btn-shop-action primary" style="padding:14px; border-radius:999px;" onclick="finishAndGoHome()">
+              <i data-lucide="home" class="icon-sm"></i>
+              <span data-i18n="back">Back</span> — <span data-i18n="near_me">Near Me</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. HOME SCREEN -->
+      <section id="screen-home" class="screen">
+        <header class="page-header">
+          <div>
+            <h1 class="logo-text">NearMe</h1>
+            <p class="sub-text">Find shops near you using GPS</p>
+          </div>
+          <button class="icon-circle-btn" id="btn-notifications"><i data-lucide="bell" class="icon-sm"></i></button>
+        </header>
+
+        <div class="home-scroll-content">
+          <!-- Banner Card -->
+          <div class="explore-banner-card" id="home-open-map-banner">
+            <div class="banner-info">
+              <h3>Explore Map View</h3>
+              <p>Find shops within 5km of your GPS location with live pins.</p>
+              <button class="btn-banner">Open Map</button>
+            </div>
+            <div class="banner-icon-circle">
+              <i data-lucide="map" class="banner-icon"></i>
+            </div>
+          </div>
+
+          <!-- Quick Categories -->
+          <div class="section-title-row">
+            <h2>Categories</h2>
+          </div>
+          <div class="home-category-grid">
+            <div class="home-cat-card" data-category="Groceries">
+              <div class="cat-icon-box groceries"><i data-lucide="shopping-basket"></i></div>
+              <span>Groceries</span>
+            </div>
+            <div class="home-cat-card" data-category="Food">
+              <div class="cat-icon-box food"><i data-lucide="cake"></i></div>
+              <span>Food</span>
+            </div>
+            <div class="home-cat-card" data-category="Pharmacy">
+              <div class="cat-icon-box pharmacy"><i data-lucide="pill"></i></div>
+              <span>Pharmacy</span>
+            </div>
+            <div class="home-cat-card" data-category="Beauty">
+              <div class="cat-icon-box beauty"><i data-lucide="sparkles"></i></div>
+              <span>Beauty</span>
+            </div>
+          </div>
+
+          <!-- Top Recommended Shops -->
+          <div class="section-title-row">
+            <h2>Near Me</h2>
+            <button class="btn-link" id="home-view-all">View on map &gt;</button>
+          </div>
+          <div class="shops-list" id="home-shops-list">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. SAVED SHOPS SCREEN -->
+      <section id="screen-saved" class="screen">
+        <header class="page-header">
+          <div>
+            <h1 class="page-title">Saved Shops</h1>
+            <p class="sub-text" id="saved-subtitle">3 shops saved • Updated just now</p>
+          </div>
+        </header>
+        <div class="shops-list scrollable" id="saved-shops-list">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- 4. ORDERS SCREEN -->
+      <section id="screen-orders" class="screen">
+        <header class="page-header">
+          <div>
+            <h1 class="page-title">My Orders</h1>
+            <p class="sub-text" id="orders-subtitle">3 active orders • Updated just now</p>
+          </div>
+        </header>
+        <div class="orders-list scrollable" id="my-orders-list">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- 5. PROFILE SCREEN -->
+      <section id="screen-profile" class="screen">
+        <header class="page-header">
+          <h1 class="page-title">Profile</h1>
+        </header>
+        <div class="profile-scroll-content">
+          <!-- Profile Card -->
+          <div class="profile-card">
+            <div class="avatar-ring">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400" alt="Ibraheem Wada" class="avatar-img" id="profile-avatar">
+            </div>
+            <h2 class="profile-name" id="profile-name">Ibraheem Wada</h2>
+            <div class="profile-location">
+              <i data-lucide="map-pin" class="pin-icon-sm"></i>
+              <span id="profile-location-text">Gezawa Kano</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <button class="btn-edit-profile" id="btn-edit-profile">
+                <i data-lucide="edit-3" class="icon-sm"></i> Edit Profile
+              </button>
+              <button class="btn-edit-profile" id="btn-profile-voice-cta" onclick="openVoiceStudioModal()" style="background:var(--primary); color:#fff; border-color:var(--primary);">
+                <i data-lucide="mic" class="icon-sm"></i> <span id="profile-voice-cta-label">Record Hausa Voice (0/7)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Account Section -->
+          <h3 class="section-heading">Account</h3>
+          <div class="menu-list">
+            <button class="menu-item" id="menu-voice-studio">
+              <div class="menu-left">
+                <div class="menu-icon-box green"><i data-lucide="mic"></i></div>
+                <span id="menu-voice-label">Record Hausa Voice (0/7)</span>
+              </div>
+              <i data-lucide="chevron-right" class="menu-arrow"></i>
+            </button>
+            <button class="menu-item" id="menu-my-shops">
+              <div class="menu-left">
+                <div class="menu-icon-box green"><i data-lucide="store"></i></div>
+                <span>My Shops</span>
+              </div>
+              <i data-lucide="chevron-right" class="menu-arrow"></i>
+            </button>
+            <button class="menu-item" id="menu-add-shop">
+              <div class="menu-left">
+                <div class="menu-icon-box green"><i data-lucide="plus"></i></div>
+                <span data-i18n="add_shop">Add Shop</span>
+              </div>
+              <i data-lucide="chevron-right" class="menu-arrow"></i>
+            </button>
+            <button class="menu-item" id="menu-settings">
+              <div class="menu-left">
+                <div class="menu-icon-box green"><i data-lucide="settings"></i></div>
+                <span>Settings</span>
+              </div>
+              <i data-lucide="chevron-right" class="menu-arrow"></i>
+            </button>
+            <button class="menu-item" id="menu-clear-cache">
+              <div class="menu-left">
+                <div class="menu-icon-box green"><i data-lucide="database"></i></div>
+                <span id="menu-cache-label">Clear Route Cache (0)</span>
+              </div>
+              <i data-lucide="chevron-right" class="menu-arrow"></i>
+            </button>
+            <button class="menu-item" id="menu-help">
+              <div class="menu-left">
+                <div class="menu-icon-box green"><i data-lucide="help-circle"></i></div>
+                <span>Help</span>
+              </div>
+              <i data-lucide="chevron-right" class="menu-arrow"></i>
+            </button>
+            <button class="menu-item logout" id="menu-logout">
+              <div class="menu-left">
+                <div class="menu-icon-box red"><i data-lucide="log-out"></i></div>
+                <span class="text-red">Logout</span>
+              </div>
+              <i data-lucide="chevron-right" class="menu-arrow text-red"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <nav class="bottom-nav">
+      <button class="nav-tab" data-target="screen-home">
+        <i data-lucide="home" class="nav-icon"></i>
+        <span>Home</span>
+      </button>
+      <button class="nav-tab active" data-target="screen-explore">
+        <i data-lucide="compass" class="nav-icon"></i>
+        <span data-i18n="near_me">Near Me</span>
+      </button>
+      <button class="nav-tab" data-target="screen-saved">
+        <i data-lucide="bookmark" class="nav-icon"></i>
+        <span>Saved</span>
+      </button>
+      <button class="nav-tab" data-target="screen-orders">
+        <i data-lucide="receipt" class="nav-icon"></i>
+        <span>Orders</span>
+      </button>
+      <button class="nav-tab" data-target="screen-profile">
+        <i data-lucide="user" class="nav-icon"></i>
+        <span>Profile</span>
+      </button>
+    </nav>
+
+    <!-- MODALS (Inside device-frame for clean mobile containment) -->
+
+    <!-- 1. Location Selection Modal -->
+    <div class="modal-overlay hidden" id="modal-location">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3>Select Location</h3>
+          <button class="btn-close-modal" id="btn-close-location"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <div class="location-options">
+          <button class="loc-opt-btn" id="opt-real-gps">
+            <i data-lucide="crosshair" class="opt-icon green"></i>
+            <div>
+              <strong>Use Real GPS Location</strong>
+              <p>Queries device GPS & updates every 30 seconds</p>
+            </div>
+          </button>
+          <button class="loc-opt-btn active" id="opt-kano">
+            <i data-lucide="map-pin" class="opt-icon green"></i>
+            <div>
+              <strong>Kano, Nigeria (Default Fallback)</strong>
+              <p>Gezawa Kano • Lat: 12.0022, Lng: 8.5920</p>
+            </div>
+          </button>
+          <button class="loc-opt-btn" id="opt-lagos">
+            <i data-lucide="map-pin" class="opt-icon green"></i>
+            <div>
+              <strong>Lagos, Nigeria</strong>
+              <p>Yaba, Lagos • Lat: 6.5173, Lng: 3.3764</p>
+            </div>
+          </button>
         </div>
       </div>
+    </div>
 
-      <div class="map-box">
-        <div id="home-map"></div>
-        <div class="map-legend">
-          <span><i class="dot-blue"></i><span data-i18n="youLabel">You (GPS)</span></span>
-          <span><i class="dot-red"></i><span data-i18n="shopIsHere">Shop is Here</span></span>
+    <!-- 2. Add Shop Modal -->
+    <div class="modal-overlay hidden" id="modal-add-shop">
+      <div class="modal-sheet large">
+        <div class="modal-header">
+          <h3 data-i18n="add_shop">Add Shop</h3>
+          <button class="btn-close-modal" id="btn-close-add-shop"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <div class="add-shop-scroll">
+          <!-- Interactive Pin Map -->
+          <div class="pin-map-container">
+            <div id="add-shop-map"></div>
+            <div class="pin-map-hint"><i data-lucide="move" class="icon-xs"></i> Drag pin or click map to set location</div>
+            <div class="pin-coords-badge" id="pin-coords-display">Pin: 12.0022, 8.5920 (SRID 4326)</div>
+          </div>
+
+          <form id="form-add-shop">
+            <div class="form-group">
+              <label>Shop Photo</label>
+              <input type="text" id="add-shop-photo" placeholder="Photo URL (default placeholder provided)" value="https://images.unsplash.com/photo-1542838132-92c53300491e?w=800">
+            </div>
+            <div class="form-group">
+              <label>Shop Name *</label>
+              <input type="text" id="add-shop-name" placeholder="e.g. Kano Fresh Mart" required>
+            </div>
+            <div class="form-group">
+              <label>Category *</label>
+              <select id="add-shop-category" required>
+                <option value="Groceries">Groceries</option>
+                <option value="Food">Food</option>
+                <option value="Pharmacy">Pharmacy</option>
+                <option value="Beauty">Beauty</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Phone Number (for tel:// calls) *</label>
+              <input type="tel" id="add-shop-phone" placeholder="+234 801 234 5678" required>
+            </div>
+            <div class="form-group">
+              <label>Address *</label>
+              <input type="text" id="add-shop-address" placeholder="e.g. Market Square, Gezawa Kano" required>
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <textarea id="add-shop-desc" rows="2" placeholder="Fresh groceries, cold beverages..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-submit-green" id="btn-publish-shop" data-i18n="add_shop">
+              Add Shop
+            </button>
+          </form>
         </div>
       </div>
+    </div>
 
-      <div class="list-header">
-        <h2 id="list-heading">Find Shop Near Me (4)</h2>
-        <button class="btn-add-mini" onclick="openAddModal()">
-          <i data-lucide="plus" style="width:12px;height:12px;"></i>
-          <span data-i18n="addShop">Add Shop</span>
-        </button>
-      </div>
-
-      <div class="scroll-area" id="shop-list"></div>
-    </section>
-
-    <!-- TAB 3: SAVED SHOPS -->
-    <section class="screen" id="screen-saved">
-      <div class="list-header" style="padding-top:12px;">
-        <h2 data-i18n="savedShopsTitle">Saved Shops</h2>
-      </div>
-      <div class="scroll-area" id="saved-list"></div>
-    </section>
-
-    <!-- TAB 4: MY ORDERS -->
-    <section class="screen" id="screen-orders">
-      <div class="list-header" style="padding-top:12px;">
-        <h2 data-i18n="myOrdersTitle">My Orders</h2>
-      </div>
-      <div class="scroll-area" id="orders-list"></div>
-    </section>
-
-    <!-- TAB 5: PROFILE -->
-    <section class="screen" id="screen-profile">
-      <div class="scroll-area">
-        <div class="profile-box">
-          <div class="avatar-circle">IW</div>
-          <h2 style="font-size:17px;font-weight:800;">Ibraheem Wada</h2>
-          <p style="font-size:12px;color:var(--muted);margin-top:2px;">Gezawa, Kano</p>
+    <!-- 3. Track Order Modal -->
+    <div class="modal-overlay hidden" id="modal-track-order">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3 id="track-order-title">Track Order</h3>
+          <button class="btn-close-modal" id="btn-close-track"><i data-lucide="x" class="icon-sm"></i></button>
         </div>
+        <div class="track-order-body">
+          <div class="track-order-details">
+            <h4 id="track-shop-name">Shop Name</h4>
+            <p id="track-items-summary" class="text-muted">Items summary</p>
+            <p id="track-total-price" class="text-green font-bold">₦0</p>
+          </div>
 
-        <div class="menu-row" onclick="openAddModal()">
-          <span data-i18n="addShop">Add Shop</span>
-          <i data-lucide="plus" style="width:16px;height:16px;color:var(--primary);"></i>
-        </div>
-        <div class="menu-row" onclick="switchTab('screen-saved')">
-          <span data-i18n="savedShopsTitle">Saved Shops</span>
-          <i data-lucide="bookmark" style="width:16px;height:16px;color:var(--primary);"></i>
-        </div>
-        <div class="menu-row" onclick="switchTab('screen-orders')">
-          <span data-i18n="myOrdersTitle">My Orders</span>
-          <i data-lucide="receipt" style="width:16px;height:16px;color:var(--primary);"></i>
+          <!-- Tracking Pipeline Steps -->
+          <div class="tracking-pipeline">
+            <div class="track-step" id="step-pending">
+              <div class="step-circle"><i data-lucide="clock" class="icon-xs"></i></div>
+              <div class="step-info">
+                <strong>Order Placed (Pending)</strong>
+                <p>Shop received your order</p>
+              </div>
+            </div>
+            <div class="track-line" id="line-1"></div>
+            <div class="track-step" id="step-on_the_way">
+              <div class="step-circle"><i data-lucide="truck" class="icon-xs"></i></div>
+              <div class="step-info">
+                <strong>On the way</strong>
+                <p>Rider dispatched with items</p>
+              </div>
+            </div>
+            <div class="track-line" id="line-2"></div>
+            <div class="track-step" id="step-delivered">
+              <div class="step-circle"><i data-lucide="check" class="icon-xs"></i></div>
+              <div class="step-info">
+                <strong>Delivered</strong>
+                <p>Package safely handed over</p>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-advance-status" id="btn-advance-status">
+            <i data-lucide="fast-forward" class="icon-xs"></i> Advance Status
+          </button>
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- SUB-SCREEN: SHOP DETAIL -->
-    <section class="screen" id="screen-detail">
-      <div class="sub-header">
-        <button class="back-btn" onclick="switchTab('screen-explore')">
-          <i data-lucide="arrow-left" style="width:14px;height:14px;"></i>
-          <span data-i18n="back">Back</span>
-        </button>
-        <div class="sub-title" id="detail-top-title">Musa Shop</div>
-        <div style="width:48px;"></div>
+    <!-- 4. Hausa Voice Studio Modal -->
+    <div class="modal-overlay hidden" id="modal-voice-studio">
+      <div class="modal-sheet large">
+        <div class="modal-header">
+          <div>
+            <h3>🎤 Hausa Voice Studio</h3>
+            <p class="sub-text" id="voice-studio-subtitle">Record 7 short clips — saved offline in your app</p>
+          </div>
+          <button class="btn-close-modal" id="btn-close-voice-studio"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+
+        <div class="voice-studio-list" id="voice-studio-list">
+          <!-- Populated dynamically -->
+        </div>
       </div>
-      <div class="scroll-area" id="detail-content"></div>
-    </section>
+    </div>
 
-    <!-- SUB-SCREEN: IN-APP OSRM ROUTE -->
-    <section class="screen" id="screen-route">
-      <div class="sub-header">
-        <button class="back-btn" onclick="switchTab('screen-explore')">
-          <i data-lucide="arrow-left" style="width:14px;height:14px;"></i>
-          <span data-i18n="back">Back</span>
-        </button>
-        <div class="sub-title" id="route-shop-title">Musa Shop</div>
-        <button class="back-btn" style="background:#dcfce7;color:#166534;border-color:#86efac;" onclick="openArrived()">
-          <span data-i18n="youHaveArrived">You Have Arrived</span>
-        </
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    // Safe Lucide icon renderer (prevents ReferenceError if CDN is slow or offline)
+    function refreshIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) {}
+    }
+
+    // ================= 0. ROUTING & CACHE CONFIG (READY FOR FUTURE BACKUPS) =================
+    const ROUTING_CONFIG = {
+      osrmBaseUrl: 'https://router.project-osrm.org/route/v1',
+      geoapifyApiKey: '',          // Optional future free backup (3,000/day)
+      openRouteServiceApiKey: '',  // Optional future free backup (2,000/day)
+      cachePrefix: 'nearme_osrm_v2_',
+      cacheTtlMs: 7 * 24 * 60 * 60 * 1000, // 7 days
+      roadFactor: 1.3              // Urban road multiplier over Haversine straight line
+    };
+
+    // ================= 1. HAUSA & ENGLISH TRANSLATION DICTIONARY =================
+    const TRANSLATIONS = {
+      en: {
+        near_me: 'Near Me',
+        find_shop_near_me: 'Find Shop Near Me',
+        show_direction: 'Show Direction',
+        walking: 'Walking',
+        driving: 'Driving',
+        keke: 'Keke',
+        distance: 'Distance',
+        from_you: 'from you',
+        shop_is_here: 'Shop is Here',
+        start_route: 'Start Route',
+        you_have_arrived: 'You Have Arrived',
+        call_shop: 'Call Shop',
+        claim_shop: 'Claim Shop',
+        claimed_badge: 'Verified Owner ✓',
+        add_shop: 'Add Shop',
+        search_placeholder: 'Search shops or products (e.g. Indomie, Musa Shop)',
+        back: 'Back',
+        available_products: 'Available Products & Prices',
+        by_keke: 'by Keke',
+        by_walk: 'walk',
+        by_drive: 'by Car',
+        offline_cached: 'Offline Mode (Cached Route)',
+        online_live: 'Online'
+      },
+      ha: {
+        near_me: 'Kusa Da Ni',
+        find_shop_near_me: 'Nemo Shago Kusa Da Kai',
+        show_direction: 'Nuna Hanya',
+        walking: 'Tafiya A Kafa',
+        driving: 'Tafiya Da Mota',
+        keke: 'Tafiya Da Keke',
+        distance: 'Nisa',
+        from_you: 'daga wurinka',
+        shop_is_here: 'Shagon Nan Ne',
+        start_route: 'Fara Hanya',
+        you_have_arrived: 'Ka Iso',
+        call_shop: 'Kira Shago',
+        claim_shop: 'Mallakin Shago',
+        claimed_badge: 'Mallakin Shago ✓',
+        add_shop: 'Kara Shago',
+        search_placeholder: 'Bincika shago ko kaya (misali: Indomie, Musa Shop)',
+        back: 'Baya',
+        available_products: 'Kayayyakin Shago Da Farashi',
+        by_keke: 'da Keke',
+        by_walk: 'a kafa',
+        by_drive: 'da mota',
+        offline_cached: 'Ba Yanar Gizo (An Ajiye Hanya)',
+        online_live: 'Online'
+      }
+    };
+
+    // ================= 2. STATE & DATA =================
+    const STATE = {
+      lang: 'en',
+      isOffline: false,
+      mapStyle: 'street', // 'street' (Humanitarian OSM) | 'satellite' (Esri Imagery + Roads)
+      userLocation: {
+        lat: 12.0022,
+        lng: 8.5920,
+        city: 'Gezawa, Kano'
+      },
+      selectedCategory: 'All',
+      maxRadiusKm: 5,
+      searchQuery: '',
+      selectedShopId: 'shop-1',
+      activeOrderId: null,
+      addShopPin: { lat: 12.0022, lng: 8.5920 },
+      routeState: {
+        shopId: null,
+        mode: 'keke', // 'walk' | 'keke' | 'drive'
+        distanceMeters: 200,
+        durationSeconds: 180,
+        source: 'osrm', // 'osrm' | 'cache' | 'offline'
+        coords: [],
+        steps: [],
+        currentStepIndex: 0
+      },
+      shops: [
+        {
+          id: 'shop-1',
+          name: 'Musa Shop',
+          category: 'Groceries',
+          lat: 12.0038,
+          lng: 8.5931,
+          rating: 4.9,
+          isOpen: true,
+          claimed: false,
+          phone: '+2348012345671',
+          address: 'Emir Road Junction, Gezawa Kano',
+          photo: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=600',
+          saved: true,
+          products: [
+            { name: 'Indomie Super Pack (Carton)', price: '₦8,500' },
+            { name: 'Shinkafa / Local Rice (5kg)', price: '₦7,200' },
+            { name: 'Dangote Sugar (1kg)', price: '₦1,450' },
+            { name: 'Peak Milk Tin', price: '₦950' }
+          ]
+        },
+        {
+          id: 'shop-2',
+          name: 'Kano Fresh Mart',
+          category: 'Groceries',
+          lat: 12.0052,
+          lng: 8.5955,
+          rating: 4.8,
+          isOpen: true,
+          claimed: true,
+          phone: '+2348012345672',
+          address: 'Market Square, Gezawa Kano',
+          photo: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=600',
+          saved: true,
+          products: [
+            { name: 'Indomie Chicken (Single)', price: '₦250' },
+            { name: 'Palm Oil / Manja (2L)', price: '₦3,600' },
+            { name: 'Semovita (2kg)', price: '₦2,900' }
+          ]
+        },
+        {
+          id: 'shop-3',
+          name: 'Gezawa Bakery & Shawarma',
+          category: 'Food',
+          lat: 12.0005,
+          lng: 8.5898,
+          rating: 4.9,
+          isOpen: true,
+          claimed: false,
+          phone: '+2348012345673',
+          address: 'Hadejia Road, Gezawa',
+          photo: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=600',
+          saved: true,
+          products: [
+            { name: 'Chicken Shawarma', price: '₦2,500' },
+            { name: 'Biredi / Family Loaf', price: '₦1,200' },
+            { name: 'Zobo Cold Drink', price: '₦400' }
+          ]
+        },
+        {
+          id: 'shop-4',
+          name: 'Al-Ameen Pharmacy',
+          category: 'Pharmacy',
+          lat: 12.0068,
+          lng: 8.5901,
+          rating: 4.7,
+          isOpen: true,
+          claimed: true,
+          phone: '+2348012345674',
+          address: 'Central Mosque Lane, Gezawa',
+          photo: 'https://images.unsplash.com/photo-1586015555751-63bb77f4322a?w=600',
+          saved: false,
+          products: [
+            { name: 'Paracetamol Emzor', price: '₦500' },
+            { name: 'Vitamin C Syrup', price: '₦1,100' },
+            { name: 'Malaria ACT Tabs', price: '₦1,800' }
+          ]
+        },
+        {
+          id: 'shop-5',
+          name: 'Zaria Road Beauty Hub',
+          category: 'Beauty',
+          lat: 11.9980,
+          lng: 8.5965,
+          rating: 4.6,
+          isOpen: true,
+          claimed: false,
+          phone: '+2348012345675',
+          address: 'New Layout Plaza, Gezawa Kano',
+          photo: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=600',
+          saved: false,
+          products: [
+            { name: 'Shea Butter / Man Kadanya', price: '₦1,500' },
+            { name: 'Henna / Lalle Cone', price: '₦600' }
+          ]
+        },
+        {
+          id: 'shop-6',
+          name: 'Sabon Gari Spice & Grains',
+          category: 'Food',
+          lat: 11.9920,
+          lng: 8.5820,
+          rating: 4.8,
+          isOpen: true,
+          claimed: false,
+          phone: '+2348012345676',
+          address: 'Old Market Row, Gezawa Kano',
+          photo: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=600',
+          saved: false,
+          products: [
+            { name: 'Yaji Suya Spice', price: '₦800' },
+            { name: 'Kuli-Kuli Pack', price: '₦700' }
+          ]
+        }
+      ],
+      orders: [
+        {
+          id: 'ORD-8841',
+          shopName: 'Musa Shop',
+          items: '1x Indomie Super Pack, 1x Peak Milk Tin',
+          total: '₦9,450',
+          status: 'on_the_way'
+        },
+        {
+          id: 'ORD-8839',
+          shopName: 'Gezawa Bakery & Shawarma',
+          items: '2x Chicken Shawarma, 1x Biredi',
+          total: '₦6,200',
+          status: 'pending'
+        },
+        {
+          id: 'ORD-8812',
+          shopName: 'Al-Ameen Pharmacy',
+          items: 'Paracetamol Emzor, Vitamin C Syrup',
+          total: '₦1,600',
+          status: 'delivered'
+        }
+      ]
+    };
+
+    let mainMap = null;
+    let mainBaseLayerGroup = null;
+    let userMarker = null;
+    let shopMarkersLayer = null;
+    let addShopMap = null;
+    let addShopBaseLayerGroup = null;
+    let addShopDraggableMarker = null;
+
+    let routeMap = null;
+    let routeBaseLayerGroup = null;
+    let routeLayerGroup = null;
+    let activeStepMarker = null;
+
+    // ================= 2B. HAUSA VOICE STUDIO (OFFLINE INDEXEDDB RECORDER) =================
+    const HAUSA_VOICE_PHRASES = [
+      { key: 'depart', ha: 'Fara tafiya kai tsaye', en: 'Start heading straight' },
+      { key: 'straight', ha: 'Ci gaba kai tsaye', en: 'Continue straight' },
+      { key: 'left', ha: 'Juya hagu', en: 'Turn left' },
+      { key: 'right', ha: 'Juya dama', en: 'Turn right' },
+      { key: 'uturn', ha: 'Juya baya', en: 'Make a U-turn' },
+      { key: 'roundabout', ha: 'Fita daga zagayen titi', en: 'Exit the roundabout' },
+      { key: 'arrive', ha: 'Ka iso, ga shagon nan!', en: 'You have arrived, here is the shop!' }
+    ];
+
+    const VOICE_STATE = {
+      clips: {},          // key -> { url, blob }
+      recordingKey: null,
+      mediaRecorder: null,
+      mediaStream: null,
+      chunks: [],
+      activeAudio: null
+    };
+
+    function openVoiceDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB not supported'));
+        const req = indexedDB.open('nearme_hausa_voice_db', 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('clips')) {
+            db.createObjectStore('clips', { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveVoiceClipToDB(key, blob) {
+      const db = await openVoiceDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('clips', 'readwrite');
+        tx.objectStore('clips').put({ key, blob, savedAt: Date.now() });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function deleteVoiceClipFromDB(key) {
+      const db = await openVoiceDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('clips', 'readwrite');
+        tx.objectStore('clips').delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadAllVoiceClipsFromDB() {
+      try {
+        const db = await openVoiceDB();
+        const tx = db.transaction('clips', 'readonly');
+        const req = tx.objectStore('clips').getAll();
+        req.onsuccess = () => {
+          const rows = req.result || [];
+          rows.forEach(row => {
+            if (row.key && row.blob) {
+              VOICE_STATE.clips[row.key] = {
+                blob: row.blob,
+                url: URL.createObjectURL(row.blob)
+              };
+            }
+          });
+          updateVoiceCountBadges();
+        };
+      } catch (e) {
+        // IndexedDB unavailable — keep in-memory clips
+      }
+    }
+
+    function updateVoiceCountBadges() {
+      const count = Object.keys(VOICE_STATE.clips).length;
+      const total = HAUSA_VOICE_PHRASES.length;
+      const menuLabel = document.getElementById('menu-voice-label');
+      if (menuLabel) menuLabel.textContent = `Record Hausa Voice (${count}/${total})`;
+      const ctaLabel = document.getElementById('profile-voice-cta-label');
+      if (ctaLabel) ctaLabel.textContent = `Record Hausa Voice (${count}/${total})`;
+      const routeLabel = document.getElementById('route-voice-count-label');
+      if (routeLabel) routeLabel.textContent = count > 0 ? `Voice (${count}/${total})` : `Record (0/${total})`;
+      const sub = document.getElementById('voice-studio-subtitle');
+      if (sub) sub.textContent = `${count} of ${total} Hausa clips recorded • Saved offline`;
+    }
+
+    window.openVoiceStudioModal = function() {
+      document.getElementById('modal-voice-studio').classList.remove('hidden');
+      renderVoiceStudioList();
+    };
+
+    function stopActiveRecording() {
+      if (VOICE_STATE.mediaRecorder && VOICE_STATE.mediaRecorder.state === 'recording') {
+        VOICE_STATE.mediaRecorder.stop();
+      }
+      if (VOICE_STATE.mediaStream) {
+        VOICE_STATE.mediaStream.getTracks().forEach(track => track.stop());
+        VOICE_STATE.mediaStream = null;
+      }
+      VOICE_STATE.recordingKey = null;
+    }
+
+    window.toggleRecordPhrase = async function(key) {
+      // If already recording this phrase, stop and save
+      if (VOICE_STATE.recordingKey === key) {
+        stopActiveRecording();
+        return;
+      }
+
+      // If recording another phrase, stop it first
+      if (VOICE_STATE.recordingKey) {
+        stopActiveRecording();
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Microphone recording not supported in this browser');
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        VOICE_STATE.mediaStream = stream;
+        VOICE_STATE.chunks = [];
+        VOICE_STATE.recordingKey = key;
+
+        const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+          ? 'audio/webm;codecs=opus'
+          : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
+
+        const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+        VOICE_STATE.mediaRecorder = recorder;
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) VOICE_STATE.chunks.push(e.data);
+        };
+
+        recorder.onstop = async () => {
+          const blob = new Blob(VOICE_STATE.chunks, { type: recorder.mimeType || 'audio/webm' });
+          if (VOICE_STATE.clips[key] && VOICE_STATE.clips[key].url) {
+            URL.revokeObjectURL(VOICE_STATE.clips[key].url);
+          }
+          VOICE_STATE.clips[key] = { blob, url: URL.createObjectURL(blob) };
+          try {
+            await saveVoiceClipToDB(key, blob);
+          } catch (err) {}
+          VOICE_STATE.recordingKey = null;
+          if (VOICE_STATE.mediaStream) {
+            VOICE_STATE.mediaStream.getTracks().forEach(track => track.stop());
+            VOICE_STATE.mediaStream = null;
+          }
+          updateVoiceCountBadges();
+          renderVoiceStudioList();
+          showToast('Saved Hausa voice clip!');
+        };
+
+        recorder.start();
+        renderVoiceStudioList();
+        showToast('Recording... speak clearly, then tap Stop');
+      } catch (err) {
+        VOICE_STATE.recordingKey = null;
+        showToast('Mic blocked in preview — use Upload Audio button');
+      }
+    };
+
+    window.triggerUploadVoiceClip = function(key) {
+      const input = document.getElementById(`upload-voice-${key}`);
+      if (input) input.click();
+    };
+
+    window.handleUploadVoiceClip = async function(key, event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (VOICE_STATE.clips[key] && VOICE_STATE.clips[key].url) {
+        URL.revokeObjectURL(VOICE_STATE.clips[key].url);
+      }
+      VOICE_STATE.clips[key] = { blob: file, url: URL.createObjectURL(file) };
+      try {
+        await saveVoiceClipToDB(key, file);
+      } catch (e) {}
+      updateVoiceCountBadges();
+      renderVoiceStudioList();
+      showToast('Uploaded Hausa voice clip!');
+    };
+
+    window.playVoiceClip = function(key) {
+      const clip = VOICE_STATE.clips[key];
+      if (!clip || !clip.url) return false;
+      if (VOICE_STATE.activeAudio) {
+        VOICE_STATE.activeAudio.pause();
+        VOICE_STATE.activeAudio.currentTime = 0;
+      }
+      const audio = new Audio(clip.url);
+      VOICE_STATE.activeAudio = audio;
+      audio.play().catch(() => {});
+      return true;
+    };
+
+    window.deleteVoiceClip = async function(key) {
+      if (VOICE_STATE.clips[key] && VOICE_STATE.clips[key].url) {
+        URL.revokeObjectURL(VOICE_STATE.clips[key].url);
+      }
+      delete VOICE_STATE.clips[key];
+      try {
+        await deleteVoiceClipFromDB(key);
+      } catch (e) {}
+      updateVoiceCountBadges();
+      renderVoiceStudioList();
+      showToast('Recording deleted');
+    };
+
+    window.downloadVoiceClip = function(key) {
+      const clip = VOICE_STATE.clips[key];
+      if (!clip || !clip.url) return;
+      const a = document.createElement('a');
+      a.href = clip.url;
+      a.download = `nearme_hausa_${key}.webm`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(`Downloaded ${key} clip`);
+    };
+
+    function renderVoiceStudioList() {
+      const container = document.getElementById('voice-studio-list');
+      if (!container) return;
+
+      container.innerHTML = HAUSA_VOICE_PHRASES.map(item => {
+        const isRecording = VOICE_STATE.recordingKey === item.key;
+        const isRecorded = Boolean(VOICE_STATE.clips[item.key]);
+        const cardClass = isRecording ? 'recording' : (isRecorded ? 'recorded' : '');
+        const statusText = isRecording ? '● REC...' : (isRecorded ? 'Saved ✓' : 'Not recorded');
+
+        return `
+          <div class="voice-phrase-card ${cardClass}">
+            <div class="voice-phrase-top">
+              <div>
+                <div class="voice-phrase-ha">"${item.ha}"</div>
+                <div class="voice-phrase-en">${item.en}</div>
+              </div>
+              <span class="voice-status-tag">${statusText}</span>
+            </div>
+            <div class="voice-phrase-actions" style="flex-wrap:wrap;">
+              <button class="btn-rec-action ${isRecording ? 'stop' : 'record'}" onclick="toggleRecordPhrase('${item.key}')">
+                <i data-lucide="${isRecording ? 'square' : 'mic'}" class="icon-xs"></i>
+                <span>${isRecording ? 'Stop' : (isRecorded ? 'Re-record' : 'Record')}</span>
+              </button>
+              <input type="file" id="upload-voice-${item.key}" accept="audio/*" class="hidden" onchange="handleUploadVoiceClip('${item.key}', event)">
+              <button class="btn-rec-action" onclick="triggerUploadVoiceClip('${item.key}')" title="Upload audio file from device">
+                <i data-lucide="upload" class="icon-xs"></i> Upload
+              </button>
+              ${isRecorded && !isRecording ? `
+                <button class="btn-rec-action play" onclick="playVoiceClip('${item.key}')">
+                  <i data-lucide="play" class="icon-xs"></i> Play
+                </button>
+                <button class="btn-rec-action" onclick="downloadVoiceClip('${item.key}')" title="Download file">
+                  <i data-lucide="download" class="icon-xs"></i>
+                </button>
+                <button class="btn-rec-action danger" onclick="deleteVoiceClip('${item.key}')" title="Delete">
+                  <i data-lucide="trash-2" class="icon-xs"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateVoiceCountBadges();
+      refreshIcons();
+    }
+
+    // ================= 3. I18N, HAVERSINE & SMART LOCAL CACHE HELPERS =================
+    function t(key) {
+      return (TRANSLATIONS[STATE.lang] && TRANSLATIONS[STATE.lang][key]) || TRANSLATIONS.en[key] || key;
+    }
+
+    function setLanguage(lang) {
+      STATE.lang = lang;
+      document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+      document.getElementById('lang-ha').classList.toggle('active', lang === 'ha');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+
+      document.getElementById('shop-search-input').placeholder = t('search_placeholder');
+      document.getElementById('offline-label').textContent = STATE.isOffline ? 'Offline' : 'Online';
+
+      renderAllLists();
+      renderMapMarkers();
+      if (STATE.selectedShopId && document.getElementById('screen-shop-detail').classList.contains('active')) {
+        openShopDetail(STATE.selectedShopId);
+      }
+      if (document.getElementById('screen-route').classList.contains('active')) {
+        updateRouteUI();
+      }
+    }
+
+    function toggleOfflineMode() {
+      STATE.isOffline = !STATE.isOffline;
+      const btn = document.getElementById('btn-offline-toggle');
+      btn.classList.toggle('offline-active', STATE.isOffline);
+      document.getElementById('offline-label').textContent = STATE.isOffline ? 'Offline' : 'Online';
+      showToast(STATE.isOffline ? t('offline_cached') : t('online_live'));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast-banner');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function calculateStraightDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.max(30, Math.round(R * c));
+    }
+
+    // Zero-API realistic road distance estimate (Haversine x 1.3 urban road factor)
+    function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
+      const straight = calculateStraightDistanceMeters(lat1, lon1, lat2, lon2);
+      return Math.max(50, Math.round(straight * ROUTING_CONFIG.roadFactor));
+    }
+
+    function getRouteCacheKey(uLat, uLng, shopId, profile) {
+      // Round origin to ~110m grid so nearby buyers share the same cached route
+      const gridLat = Number(uLat).toFixed(3);
+      const gridLng = Number(uLng).toFixed(3);
+      return `${ROUTING_CONFIG.cachePrefix}${gridLat}_${gridLng}_${shopId}_${profile}`;
+    }
+
+    function readCachedRoute(cacheKey) {
+      try {
+        const raw = localStorage.getItem(cacheKey);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed.savedAt || (Date.now() - parsed.savedAt) > ROUTING_CONFIG.cacheTtlMs) {
+          localStorage.removeItem(cacheKey);
+          return null;
+        }
+        return parsed;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeCachedRoute(cacheKey, payload) {
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify({
+          ...payload,
+          savedAt: Date.now()
+        }));
+        updateCacheCountBadges();
+      } catch (e) {
+        // Ignore storage quota errors cleanly
+      }
+    }
+
+    function countCachedRoutes() {
+      let count = 0;
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(ROUTING_CONFIG.cachePrefix)) count++;
+        }
+      } catch (e) {}
+      return count;
+    }
+
+    function updateCacheCountBadges() {
+      const count = countCachedRoutes();
+      const routeLabel = document.getElementById('route-cache-count-label');
+      if (routeLabel) routeLabel.textContent = `${count} cached`;
+      const menuLabel = document.getElementById('menu-cache-label');
+      if (menuLabel) menuLabel.textContent = `Clear Route Cache (${count})`;
+    }
+
+    function clearAllCachedRoutes() {
+      try {
+        const toDelete = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(ROUTING_CONFIG.cachePrefix)) toDelete.push(k);
+        }
+        toDelete.forEach(k => localStorage.removeItem(k));
+      } catch (e) {}
+      updateCacheCountBadges();
+      showToast('Route cache cleared');
+    }
+
+    function formatDistance(meters) {
+      if (meters < 1000) return `${meters}m`;
+      return `${(meters / 1000).toFixed(1)}km`;
+    }
+
+    function getCategoryEmoji(cat) {
+      const map = { Groceries: '🛒', Food: '🍲', Pharmacy: '💊', Beauty: '✨' };
+      return map[cat] || '🏪';
+    }
+
+    function getFilteredShops() {
+      const q = STATE.searchQuery.trim().toLowerCase();
+      return STATE.shops
+        .map(shop => {
+          const distMeters = calculateDistanceMeters(STATE.userLocation.lat, STATE.userLocation.lng, shop.lat, shop.lng);
+          const matchedProduct = q
+            ? (shop.products || []).find(p => p.name.toLowerCase().includes(q))
+            : null;
+          return {
+            ...shop,
+            distMeters,
+            distKm: distMeters / 1000,
+            matchedProduct
+          };
+        })
+        .filter(shop => {
+          const withinRadius = shop.distKm <= STATE.maxRadiusKm;
+          const matchesCat = STATE.selectedCategory === 'All' || shop.category === STATE.selectedCategory;
+          const isGenericShopWord = q === 'shago' || q === 'shop';
+          const matchesQuery = !q || isGenericShopWord ||
+            shop.name.toLowerCase().includes(q) ||
+            shop.category.toLowerCase().includes(q) ||
+            shop.address.toLowerCase().includes(q) ||
+            Boolean(shop.matchedProduct);
+          return withinRadius && matchesCat && matchesQuery;
+        })
+        .sort((a, b) => a.distMeters - b.distMeters);
+    }
+
+    // ================= 4. MAP INITIALIZATION (HUMANITARIAN OSM + SATELLITE ROADS) =================
+    function applyMapBaseLayer(layerGroup, style) {
+      if (!layerGroup) return;
+      layerGroup.clearLayers();
+
+      if (style === 'satellite') {
+        // Esri World Imagery + Road & Place Labels (No API Key, crisp in Gezawa/Kano)
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19
+        }).addTo(layerGroup);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19
+        }).addTo(layerGroup);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19
+        }).addTo(layerGroup);
+      } else {
+        // Humanitarian OpenStreetMap (Pure OSM streets/markets, no 403 block, no API key)
+        const hotLayer = L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+          subdomains: ['a', 'b', 'c'],
+          maxZoom: 19
+        });
+        let fallbackTriggered = false;
+        hotLayer.on('tileerror', () => {
+          if (!fallbackTriggered) {
+            fallbackTriggered = true;
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+              maxZoom: 19
+            }).addTo(layerGroup);
+          }
+        });
+        hotLayer.addTo(layerGroup);
+      }
+    }
+
+    window.toggleMapStyle = function() {
+      STATE.mapStyle = STATE.mapStyle === 'street' ? 'satellite' : 'street';
+      applyMapBaseLayer(mainBaseLayerGroup, STATE.mapStyle);
+      applyMapBaseLayer(routeBaseLayerGroup, STATE.mapStyle);
+      applyMapBaseLayer(addShopBaseLayerGroup, STATE.mapStyle);
+
+      const nextLabel = STATE.mapStyle === 'street' ? 'Satellite' : 'Street';
+      document.querySelectorAll('.map-style-label').forEach(el => {
+        el.textContent = nextLabel;
+      });
+      showToast(STATE.mapStyle === 'satellite' ? 'Satellite + Roads View' : 'OpenStreetMap Street View');
+    };
+
+    function initMainMap() {
+      mainMap = L.map('map', { zoomControl: false }).setView([STATE.userLocation.lat, STATE.userLocation.lng], 15);
+      mainBaseLayerGroup = L.layerGroup().addTo(mainMap);
+      applyMapBaseLayer(mainBaseLayerGroup, STATE.mapStyle);
+
+      shopMarkersLayer = L.layerGroup().addTo(mainMap);
+      renderUserMarker();
+      renderMapMarkers();
+
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => mainMap && mainMap.invalidateSize());
+        ro.observe(document.getElementById('map'));
+      }
+    }
+
+    function renderUserMarker() {
+      if (userMarker) mainMap.removeLayer(userMarker);
+      const userIcon = L.divIcon({
+        className: '',
+        html: '<div class="user-pulse-pin"></div>',
+        iconSize: [20, 20],
+        iconAnchor: [10, 10]
+      });
+      userMarker = L.marker([STATE.userLocation.lat, STATE.userLocation.lng], { icon: userIcon }).addTo(mainMap);
+    }
+
+    function renderMapMarkers() {
+      if (!shopMarkersLayer) return;
+      shopMarkersLayer.clearLayers();
+      const filtered = getFilteredShops();
+
+      filtered.forEach(shop => {
+        const isSelected = STATE.selectedShopId === shop.id;
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="custom-shop-pin ${isSelected ? 'selected' : ''}">
+                   <div class="custom-shop-pin-inner">${getCategoryEmoji(shop.category)}</div>
+                 </div>`,
+          iconSize: [38, 38],
+          iconAnchor: [19, 38]
+        });
+
+        L.marker([shop.lat, shop.lng], { icon })
+          .addTo(shopMarkersLayer)
+          .bindTooltip(`${t('shop_is_here')}: ${shop.name}`, { direction: 'top', offset: [0, -34] })
+          .on('click', () => {
+            STATE.selectedShopId = shop.id;
+            renderMapMarkers();
+            openShopDetail(shop.id);
+          });
+      });
+    }
+
+    // ================= 5. RENDER UI LISTS =================
+    function createShopCardHTML(shop) {
+      const distStr = formatDistance(shop.distMeters);
+      const productBadge = shop.matchedProduct
+        ? `<div class="matched-product-pill">
+             <span>📦 ${shop.matchedProduct.name}</span>
+             <span>${shop.matchedProduct.price}</span>
+           </div>`
+        : '';
+
+      return `
+        <div class="shop-card" data-shop-id="${shop.id}">
+          <div class="shop-card-top" onclick="openShopDetail('${shop.id}')">
+            <img src="${shop.photo}" alt="${shop.name}" class="shop-thumb" onerror="this.src='https://placehold.co/150x150/10B981/FFFFFF?text=Shago'">
+            <div class="shop-info">
+              <div class="shop-title-row">
+                <h3 class="shop-name">${shop.name}</h3>
+                <button class="btn-bookmark ${shop.saved ? 'saved' : ''}" onclick="event.stopPropagation(); toggleBookmark('${shop.id}')" title="Save shop">
+                  <i data-lucide="bookmark" class="icon-xs"></i>
+                </button>
+              </div>
+              <div class="shop-meta-row">
+                <span class="badge-cat">${shop.category}</span>
+                <span>• <strong>${distStr} ${t('from_you')}</strong></span>
+                <span>• ⭐ ${shop.rating}</span>
+              </div>
+              <p class="shop-address-line">${shop.address}</p>
+            </div>
+          </div>
+          ${productBadge}
+          <div class="shop-card-actions">
+            <a href="tel:${shop.phone}" class="btn-shop-action">
+              <i data-lucide="phone" class="icon-xs"></i> ${t('call_shop')}
+            </a>
+            <button class="btn-shop-action primary" onclick="startInAppRoute('${shop.id}')">
+              <i data-lucide="navigation" class="icon-xs"></i> ${t('show_direction')}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAllLists() {
+      const filtered = getFilteredShops();
+
+      document.getElementById('sheet-shops-count').textContent = `${t('find_shop_near_me')} (${filtered.length})`;
+      const nearbyContainer = document.getElementById('nearby-shops-list');
+      nearbyContainer.innerHTML = filtered.length
+        ? filtered.map(createShopCardHTML).join('')
+        : `<div class="empty-state">No shops within ${STATE.maxRadiusKm}km. Try 10km radius!</div>`;
+
+      const allSorted = [...STATE.shops]
+        .map(s => ({ ...s, distMeters: calculateDistanceMeters(STATE.userLocation.lat, STATE.userLocation.lng, s.lat, s.lng) }))
+        .sort((a, b) => a.distMeters - b.distMeters);
+      document.getElementById('home-shops-list').innerHTML = allSorted.slice(0, 3).map(createShopCardHTML).join('');
+
+      const savedShops = allSorted.filter(s => s.saved);
+      document.getElementById('saved-subtitle').textContent = `${savedShops.length} shops saved`;
+      document.getElementById('saved-shops-list').innerHTML = savedShops.length
+        ? savedShops.map(createShopCardHTML).join('')
+        : `<div class="empty-state">No saved shops yet.</div>`;
+
+      renderMapMarkers();
+      refreshIcons();
+    }
+
+    function renderOrdersList() {
+      const activeCount = STATE.orders.filter(o => o.status !== 'delivered').length;
+      document.getElementById('orders-subtitle').textContent = `${activeCount} active orders`;
+
+      const statusLabels = {
+        pending: 'Pending',
+        on_the_way: 'On the way',
+        delivered: 'Delivered'
+      };
+
+      document.getElementById('my-orders-list').innerHTML = STATE.orders.map(order => `
+        <div class="order-card">
+          <div class="order-top">
+            <span class="order-id">${order.id}</span>
+            <span class="order-status-badge status-${order.status}">${statusLabels[order.status]}</span>
+          </div>
+          <div class="order-shop-name">${order.shopName}</div>
+          <div class="order-items">${order.items}</div>
+          <div class="order-footer">
+            <span class="order-total">${order.total}</span>
+            <button class="btn-track-order" onclick="openTrackOrderModal('${order.id}')">Track Order</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ================= 6. SCREEN 2: SHOP DETAIL =================
+    window.openShopDetail = function(shopId) {
+      const shop = STATE.shops.find(s => s.id === shopId);
+      if (!shop) return;
+      STATE.selectedShopId = shop.id;
+      const distMeters = calculateDistanceMeters(STATE.userLocation.lat, STATE.userLocation.lng, shop.lat, shop.lng);
+
+      document.getElementById('detail-shop-photo').src = shop.photo;
+      document.getElementById('detail-shop-name').textContent = shop.name;
+      document.getElementById('detail-shop-meta').textContent = `${shop.category} • ${formatDistance(distMeters)} ${t('from_you')} • ⭐ ${shop.rating}`;
+      document.getElementById('detail-shop-address').textContent = shop.address;
+      document.getElementById('detail-products-heading').textContent = t('available_products');
+
+      const claimBtn = document.getElementById('btn-claim-shop');
+      claimBtn.classList.toggle('claimed', Boolean(shop.claimed));
+      claimBtn.textContent = shop.claimed ? t('claimed_badge') : t('claim_shop');
+
+      document.getElementById('detail-call-btn').href = `tel:${shop.phone}`;
+      document.getElementById('detail-direction-btn').onclick = () => startInAppRoute(shop.id);
+
+      const products = shop.products || [];
+      document.getElementById('detail-products-list').innerHTML = products.length
+        ? products.map(p => `
+            <div class="product-item-row">
+              <span class="product-item-name">${p.name}</span>
+              <span class="product-item-price">${p.price}</span>
+            </div>
+          `).join('')
+        : `<div class="empty-state">No products listed yet.</div>`;
+
+      switchScreen('screen-shop-detail');
+      refreshIcons();
+    };
+
+    window.toggleClaimShop = function() {
+      const shop = STATE.shops.find(s => s.id === STATE.selectedShopId);
+      if (!shop) return;
+      shop.claimed = !shop.claimed;
+      openShopDetail(shop.id);
+      showToast(shop.claimed ? `${t('claim_shop')}: ${shop.name}` : 'Claim removed');
+    };
+
+    // ================= 7. SCREEN 3: IN-APP OSRM ROUTE (STEPS=TRUE) + SMART CACHE =================
+    window.startInAppRoute = async function(shopId) {
+      const shop = STATE.shops.find(s => s.id === shopId);
+      if (!shop) return;
+      STATE.selectedShopId = shop.id;
+      STATE.routeState.shopId = shop.id;
+      STATE.routeState.currentStepIndex = 0;
+
+      document.getElementById('route-dest-name').textContent = shop.name;
+      document.getElementById('route-top-call').href = `tel:${shop.phone}`;
+
+      switchScreen('screen-route');
+      await fetchAndDrawOSRMRoute();
+    };
+
+    window.changeRouteMode = async function(mode) {
+      STATE.routeState.mode = mode;
+      document.querySelectorAll('.route-mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.routeMode === mode);
+      });
+      await fetchAndDrawOSRMRoute();
+    };
+
+    function parseOSRMSteps(osrmSteps, shop) {
+      if (!Array.isArray(osrmSteps) || osrmSteps.length === 0) return null;
+      const parsed = [];
+
+      osrmSteps.forEach((step, index) => {
+        const m = step.maneuver || {};
+        const type = m.type || 'continue';
+        const mod = m.modifier || 'straight';
+        const roadName = step.name && step.name.trim() ? step.name.trim() : '';
+        const dist = Math.max(10, Math.round(step.distance || 0));
+        const distText = formatDistance(dist);
+        const loc = Array.isArray(m.location) ? [m.location[1], m.location[0]] : null;
+
+        let icon = 'arrow-up';
+        let voiceKey = 'straight';
+        let en = '';
+        let ha = '';
+
+        if (type === 'arrive' || index === osrmSteps.length - 1) {
+          icon = 'map-pin';
+          voiceKey = 'arrive';
+          en = `${shop.name} — Shop is Here!`;
+          ha = `${shop.name} — Shagon Nan Ne!`;
+        } else if (type === 'depart') {
+          icon = 'arrow-up';
+          voiceKey = 'depart';
+          en = roadName ? `Head on ${roadName} - ${distText}` : `Head straight along road - ${distText}`;
+          ha = roadName ? `Fara tafiya ta ${roadName} - ${distText}` : `Tafi kai tsaye a titi - ${distText}`;
+        } else if (type === 'roundabout' || type === 'rotary') {
+          icon = 'rotate-cw';
+          voiceKey = 'roundabout';
+          en = roadName ? `At roundabout, exit onto ${roadName} - ${distText}` : `Take roundabout exit - ${distText}`;
+          ha = roadName ? `A zagayen titi, bi hanyar ${roadName} - ${distText}` : `Fita daga zagayen titi - ${distText}`;
+        } else if (mod.includes('left')) {
+          icon = 'corner-up-left';
+          voiceKey = 'left';
+          en = roadName ? `Turn left onto ${roadName} - ${distText}` : `Turn left - ${distText}`;
+          ha = roadName ? `Juya hagu zuwa ${roadName} - ${distText}` : `Juya hagu - ${distText}`;
+        } else if (mod.includes('right')) {
+          icon = 'corner-up-right';
+          voiceKey = 'right';
+          en = roadName ? `Turn right onto ${roadName} - ${distText}` : `Turn right - ${distText}`;
+          ha = roadName ? `Juya dama zuwa ${roadName} - ${distText}` : `Juya dama - ${distText}`;
+        } else if (mod === 'uturn') {
+          icon = 'rotate-ccw';
+          voiceKey = 'uturn';
+          en = roadName ? `Make a U-turn onto ${roadName} - ${distText}` : `Make a U-turn - ${distText}`;
+          ha = roadName ? `Juya baya zuwa ${roadName} - ${distText}` : `Juya baya - ${distText}`;
+        } else {
+          icon = 'arrow-up';
+          voiceKey = 'straight';
+          en = roadName ? `Continue on ${roadName} - ${distText}` : `Continue straight - ${distText}`;
+          ha = roadName ? `Ci gaba ta ${roadName} - ${distText}` : `Ci gaba kai tsaye - ${distText}`;
+        }
+
+        parsed.push({ icon, voiceKey, en, ha, loc });
+      });
+
+      return parsed;
+    }
+
+    function buildOfflineTurnSteps(shop, totalMeters, uLat, uLng) {
+      const d1 = Math.max(40, Math.round(totalMeters * 0.5));
+      const d2 = Math.max(30, totalMeters - d1);
+      return [
+        {
+          icon: 'arrow-up',
+          voiceKey: 'depart',
+          en: `Head toward ${shop.address.split(',')[0]} - ${formatDistance(d1)}`,
+          ha: `Tafi kai tsaye zuwa ${shop.address.split(',')[0]} - ${formatDistance(d1)}`,
+          loc: [uLat, uLng]
+        },
+        {
+          icon: 'corner-up-right',
+          voiceKey: 'right',
+          en: `Continue toward ${shop.name} - ${formatDistance(d2)}`,
+          ha: `Ci gaba zuwa ${shop.name} - ${formatDistance(d2)}`,
+          loc: [uLat, shop.lng]
+        },
+        {
+          icon: 'map-pin',
+          voiceKey: 'arrive',
+          en: `${shop.name} — Shop is Here!`,
+          ha: `${shop.name} — Shagon Nan Ne!`,
+          loc: [shop.lat, shop.lng]
+        }
+      ];
+    }
+
+    async function fetchAndDrawOSRMRoute() {
+      const shop = STATE.shops.find(s => s.id === STATE.routeState.shopId);
+      if (!shop) return;
+
+      const uLat = STATE.userLocation.lat;
+      const uLng = STATE.userLocation.lng;
+      const sLat = shop.lat;
+      const sLng = shop.lng;
+      const profile = STATE.routeState.mode === 'walk' ? 'foot' : 'driving';
+      const cacheKey = getRouteCacheKey(uLat, uLng, shop.id, profile);
+
+      let routeCoords = null;
+      let distMeters = calculateDistanceMeters(uLat, uLng, sLat, sLng);
+      let steps = null;
+      let source = 'offline';
+
+      // 1. Check Smart Local Cache first (0 API calls!)
+      const cached = readCachedRoute(cacheKey);
+      if (cached && Array.isArray(cached.routeCoords) && cached.routeCoords.length > 1) {
+        distMeters = cached.distMeters;
+        routeCoords = cached.routeCoords;
+        steps = cached.steps;
+        source = 'cache';
+      }
+
+      // 2. If not cached and online, query Public OSRM with real street steps=true
+      if (!routeCoords && !STATE.isOffline) {
+        try {
+          const url = `${ROUTING_CONFIG.osrmBaseUrl}/${profile}/${uLng},${uLat};${sLng},${sLat}?overview=full&geometries=geojson&steps=true`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.code === 'Ok' && data.routes && data.routes.length > 0) {
+              const best = data.routes[0];
+              distMeters = Math.max(50, Math.round(best.distance));
+              routeCoords = best.geometry.coordinates.map(c => [c[1], c[0]]);
+              const rawSteps = best.legs && best.legs[0] ? best.legs[0].steps : [];
+              steps = parseOSRMSteps(rawSteps, shop);
+              source = 'osrm';
+              writeCachedRoute(cacheKey, { distMeters, routeCoords, steps });
+            }
+          }
+        } catch (err) {
+          // Graceful fallback to offline Haversine road estimate below
+        }
+      }
+
+      // 3. Offline / Fallback Haversine x 1.3 road estimate
+      if (!routeCoords) {
+        routeCoords = [[uLat, uLng], [uLat, sLng], [sLat, sLng]];
+        steps = buildOfflineTurnSteps(shop, distMeters, uLat, uLng);
+        source = 'offline';
+        if (STATE.isOffline) showToast(t('offline_cached'));
+      }
+
+      if (!steps || steps.length === 0) {
+        steps = buildOfflineTurnSteps(shop, distMeters, uLat, uLng);
+      }
+
+      STATE.routeState.distanceMeters = distMeters;
+      STATE.routeState.coords = routeCoords;
+      STATE.routeState.steps = steps;
+      STATE.routeState.source = source;
+      STATE.routeState.currentStepIndex = 0;
+
+      drawRouteOnMap(uLat, uLng, sLat, sLng, shop, routeCoords);
+      updateRouteUI();
+      updateCacheCountBadges();
+    }
+
+    function drawRouteOnMap(uLat, uLng, sLat, sLng, shop, coords) {
+      setTimeout(() => {
+        if (!routeMap) {
+          routeMap = L.map('route-map', { zoomControl: false }).setView([uLat, uLng], 16);
+          routeBaseLayerGroup = L.layerGroup().addTo(routeMap);
+          applyMapBaseLayer(routeBaseLayerGroup, STATE.mapStyle);
+          routeLayerGroup = L.layerGroup().addTo(routeMap);
+        } else {
+          routeMap.invalidateSize();
+          routeLayerGroup.clearLayers();
+          activeStepMarker = null;
+        }
+
+        // 1. White casing + Blue Route Line for high visibility on both Street & Satellite maps
+        L.polyline(coords, {
+          color: '#FFFFFF',
+          weight: 9,
+          opacity: 0.9,
+          lineJoin: 'round'
+        }).addTo(routeLayerGroup);
+
+        const polyline = L.polyline(coords, {
+          color: '#2563EB',
+          weight: 5.5,
+          opacity: 0.95,
+          lineJoin: 'round',
+          dashArray: STATE.routeState.source === 'offline' ? '8, 8' : null
+        }).addTo(routeLayerGroup);
+
+        // 2. Blue User Dot
+        const userIcon = L.divIcon({
+          className: '',
+          html: '<div class="user-pulse-pin"></div>',
+          iconSize: [20, 20],
+          iconAnchor: [10, 10]
+        });
+        L.marker([uLat, uLng], { icon: userIcon }).addTo(routeLayerGroup);
+
+        // 3. Red Shop Pin + "Shop is Here / Shagon Nan Ne" label
+        const shopIcon = L.divIcon({
+          className: '',
+          html: `<div class="custom-shop-pin selected">
+                   <div class="custom-shop-pin-inner">${getCategoryEmoji(shop.category)}</div>
+                 </div>`,
+          iconSize: [38, 38],
+          iconAnchor: [19, 38]
+        });
+        L.marker([sLat, sLng], { icon: shopIcon })
+          .addTo(routeLayerGroup)
+          .bindTooltip(`${t('shop_is_here')}`, { permanent: true, direction: 'top', offset: [0, -36], className: 'shop-here-tag' });
+
+        routeMap.fitBounds(polyline.getBounds(), { padding: [55, 55] });
+      }, 90);
+    }
+
+    function updateRouteUI() {
+      const { distanceMeters, mode, steps, currentStepIndex, source } = STATE.routeState;
+      const distFormatted = formatDistance(distanceMeters);
+
+      const walkMins = Math.max(1, Math.round((distanceMeters / 80)));
+      const kekeMins = Math.max(1, Math.round((distanceMeters / 380)));
+      const driveMins = Math.max(1, Math.round((distanceMeters / 550)));
+
+      document.getElementById('mode-eta-walk').textContent = `${walkMins} min`;
+      document.getElementById('mode-eta-keke').textContent = `${kekeMins} min`;
+      document.getElementById('mode-eta-drive').textContent = `${driveMins} min`;
+
+      document.getElementById('route-distance-val').textContent = distFormatted;
+      const modeEtaMap = {
+        walk: `${walkMins} min ${t('by_walk')}`,
+        keke: `${kekeMins} min ${t('by_keke')}`,
+        drive: `${driveMins} min ${t('by_drive')}`
+      };
+      document.getElementById('route-eta-val').textContent = modeEtaMap[mode];
+
+      // Update Route Source Badge
+      const badge = document.getElementById('route-source-badge');
+      if (badge) {
+        badge.classList.remove('cached', 'offline');
+        if (source === 'cache') {
+          badge.classList.add('cached');
+          badge.textContent = '💾 Local Cache (0 API calls)';
+        } else if (source === 'offline') {
+          badge.classList.add('offline');
+          badge.textContent = '📡 Offline Road Estimate';
+        } else {
+          badge.textContent = '⚡ OSRM Live (Free)';
+        }
+      }
+
+      const activeStep = steps[currentStepIndex] || steps[0];
+      if (activeStep) {
+        document.getElementById('turn-step-counter').textContent = `STEP ${currentStepIndex + 1} / ${steps.length}`;
+        document.getElementById('turn-main-text').textContent = STATE.lang === 'ha' ? activeStep.ha : activeStep.en;
+        document.getElementById('turn-arrow-icon').innerHTML = `<i data-lucide="${activeStep.icon}" class="icon-md"></i>`;
+
+        // Highlight active turn location on the route map
+        if (routeMap && routeLayerGroup && activeStep.loc) {
+          if (activeStepMarker) routeLayerGroup.removeLayer(activeStepMarker);
+          activeStepMarker = L.circleMarker(activeStep.loc, {
+            radius: 7,
+            color: '#FFFFFF',
+            weight: 3,
+            fillColor: '#10B981',
+            fillOpacity: 1
+          }).addTo(routeLayerGroup);
+        }
+      }
+
+      document.getElementById('route-steps-list').innerHTML = steps.map((st, idx) => `
+        <div class="route-step-row ${idx === currentStepIndex ? 'active-step' : ''}" onclick="selectNavStep(${idx})">
+          <span>${idx + 1}. ${STATE.lang === 'ha' ? st.ha : st.en}</span>
+          ${idx === currentStepIndex ? '<span>▶</span>' : ''}
+        </div>
+      `).join('');
+
+      refreshIcons();
+    }
+
+    window.selectNavStep = function(idx) {
+      STATE.routeState.currentStepIndex = idx;
+      updateRouteUI();
+      const step = STATE.routeState.steps[idx];
+      if (routeMap && step && step.loc) {
+        routeMap.panTo(step.loc);
+      }
+    };
+
+    window.advanceNavigationStep = function() {
+      const { steps, currentStepIndex } = STATE.routeState;
+      if (currentStepIndex < steps.length - 1) {
+        STATE.routeState.currentStepIndex++;
+        updateRouteUI();
+        const step = STATE.routeState.steps[STATE.routeState.currentStepIndex];
+        if (routeMap && step && step.loc) {
+          routeMap.panTo(step.loc);
+        }
+        speakCurrentDirection();
+      } else {
+        openArrivedScreen();
+      }
+    };
+
+    // Preload system voices for Web Speech API (important on Android/Chrome)
+    let cachedSpeechVoices = [];
+    if ('speechSynthesis' in window) {
+      const loadVoices = () => {
+        cachedSpeechVoices = window.speechSynthesis.getVoices() || [];
+      };
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function formatSpeechText(rawText, lang) {
+      // Replace dashes with commas for natural breathing pauses
+      let spoken = rawText.replace(/\s*[—–-]\s*/g, ', ');
+
+      if (lang === 'ha') {
+        // Expand abbreviations into natural Hausa units
+        spoken = spoken
+          .replace(/(\d+(?:\.\d+)?)\s*km\b/gi, 'kilomita $1')
+          .replace(/(\d+)\s*m\b/gi, 'mita $1');
+      } else {
+        spoken = spoken
+          .replace(/(\d+(?:\.\d+)?)\s*km\b/gi, '$1 kilometers')
+          .replace(/(\d+)\s*m\b/gi, '$1 meters');
+      }
+      return spoken;
+    }
+
+    function pickBestSpeechVoice(lang) {
+      const voices = cachedSpeechVoices.length
+        ? cachedSpeechVoices
+        : (window.speechSynthesis.getVoices() || []);
+      if (!voices.length) return null;
+
+      if (lang === 'ha') {
+        // 1. Prefer native Hausa voice if installed on the device
+        const nativeHausa = voices.find(v => /^ha(-|_|$)/i.test(v.lang) || /hausa/i.test(v.name));
+        if (nativeHausa) return nativeHausa;
+
+        // 2. Fallback to pure-vowel languages (Swahili, Indonesian, Malay, Spanish, Italian)
+        // which pronounce Hausa vowels (a, e, i, o, u) much more naturally than English
+        const phoneticFallbackOrder = [/^sw(-|_|$)/i, /^id(-|_|$)/i, /^ms(-|_|$)/i, /^es(-|_|$)/i, /^it(-|_|$)/i];
+        for (const pattern of phoneticFallbackOrder) {
+          const match = voices.find(v => pattern.test(v.lang));
+          if (match) return match;
+        }
+        return null;
+      }
+
+      // English preference: Nigerian English -> UK -> US -> any English
+      return (
+        voices.find(v => /^en[-_]NG/i.test(v.lang)) ||
+        voices.find(v => /^en[-_]GB/i.test(v.lang)) ||
+        voices.find(v => /^en[-_]US/i.test(v.lang)) ||
+        voices.find(v => /^en/i.test(v.lang)) ||
+        null
+      );
+    }
+
+    window.speakCurrentDirection = function() {
+      const rawText = document.getElementById('turn-main-text').textContent;
+      const activeStep = STATE.routeState.steps[STATE.routeState.currentStepIndex];
+
+      // 1. In Hausa mode, play the user's own recorded Kano Hausa clip if available!
+      if (STATE.lang === 'ha' && activeStep && activeStep.voiceKey && VOICE_STATE.clips[activeStep.voiceKey]) {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        playVoiceClip(activeStep.voiceKey);
+        showToast(`🎤 Playing your Hausa voice`);
+        return;
+      }
+
+      // 2. Otherwise fall back to smart Speech Synthesis
+      const spokenText = formatSpeechText(rawText, STATE.lang);
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(spokenText);
+        const bestVoice = pickBestSpeechVoice(STATE.lang);
+
+        if (bestVoice) {
+          utter.voice = bestVoice;
+          utter.lang = bestVoice.lang;
+        } else {
+          utter.lang = STATE.lang === 'ha' ? 'ha-NG' : 'en-NG';
+        }
+
+        // Slightly slower speed in Hausa so street names & turns are clear
+        utter.rate = STATE.lang === 'ha' ? 0.88 : 0.96;
+        utter.pitch = 1.0;
+
+        window.speechSynthesis.speak(utter);
+        showToast(`🔊 ${spokenText}`);
+      } else {
+        showToast(`🔊 ${spokenText}`);
+      }
+    };
+
+    // ================= 8. SCREEN 4: ARRIVED (KA ISO) =================
+    window.openArrivedScreen = function() {
+      const shop = STATE.shops.find(s => s.id === STATE.routeState.shopId) || STATE.shops[0];
+      document.getElementById('arrived-subtitle').textContent = `${t('shop_is_here')} • ${shop.name}`;
+      document.getElementById('arrived-shop-name').textContent = shop.name;
+      document.getElementById('arrived-shop-address').textContent = shop.address;
+      document.getElementById('arrived-call-btn').href = `tel:${shop.phone}`;
+      switchScreen('screen-arrived');
+      refreshIcons();
+    };
+
+    window.rateShopStar = function(stars) {
+      document.querySelectorAll('#arrived-stars .star-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx < stars);
+      });
+      showToast(`⭐ ${stars}/5`);
+    };
+
+    window.finishAndGoHome = function() {
+      switchScreen('screen-explore');
+      showToast(t('near_me'));
+    };
+
+    // ================= 9. NAVIGATION & OTHER MODALS =================
+    window.toggleBookmark = function(shopId) {
+      const shop = STATE.shops.find(s => s.id === shopId);
+      if (!shop) return;
+      shop.saved = !shop.saved;
+      showToast(shop.saved ? `Saved ${shop.name}` : `Removed ${shop.name}`);
+      renderAllLists();
+    };
+
+    window.openTrackOrderModal = function(orderId) {
+      STATE.activeOrderId = orderId;
+      updateTrackOrderModalUI();
+      document.getElementById('modal-track-order').classList.remove('hidden');
+      refreshIcons();
+    };
+
+    function updateTrackOrderModalUI() {
+      const order = STATE.orders.find(o => o.id === STATE.activeOrderId);
+      if (!order) return;
+
+      document.getElementById('track-order-title').textContent = `Track ${order.id}`;
+      document.getElementById('track-shop-name').textContent = order.shopName;
+      document.getElementById('track-items-summary').textContent = order.items;
+      document.getElementById('track-total-price').textContent = order.total;
+
+      const stepPending = document.getElementById('step-pending');
+      const stepOnWay = document.getElementById('step-on_the_way');
+      const stepDelivered = document.getElementById('step-delivered');
+      const line1 = document.getElementById('line-1');
+      const line2 = document.getElementById('line-2');
+
+      stepPending.classList.add('completed');
+      stepOnWay.classList.toggle('completed', order.status === 'on_the_way' || order.status === 'delivered');
+      line1.classList.toggle('completed', order.status === 'on_the_way' || order.status === 'delivered');
+      stepDelivered.classList.toggle('completed', order.status === 'delivered');
+      line2.classList.toggle('completed', order.status === 'delivered');
+    }
+
+    function switchScreen(targetId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(targetId).classList.add('active');
+
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.target === targetId);
+      });
+
+      if (targetId === 'screen-explore' && mainMap) {
+        setTimeout(() => mainMap.invalidateSize(), 80);
+      }
+    }
+
+    function setLocation(lat, lng, cityLabel, activeOptId) {
+      STATE.userLocation = { lat, lng, city: cityLabel };
+      document.getElementById('current-city-label').textContent = cityLabel;
+      document.getElementById('profile-location-text').textContent = cityLabel;
+
+      document.querySelectorAll('.loc-opt-btn').forEach(btn => btn.classList.remove('active'));
+      if (activeOptId) document.getElementById(activeOptId).classList.add('active');
+
+      const offsets = [
+        [0.0016, 0.0011],
+        [0.0030, 0.0035],
+        [-0.0017, -0.0022],
+        [0.0046, -0.0019],
+        [-0.0042, 0.0045],
+        [-0.0085, -0.0090]
+      ];
+      STATE.shops.slice(0, 6).forEach((shop, idx) => {
+        shop.lat = +(lat + offsets[idx][0]).toFixed(5);
+        shop.lng = +(lng + offsets[idx][1]).toFixed(5);
+      });
+
+      if (mainMap) {
+        mainMap.setView([lat, lng], 15);
+        renderUserMarker();
+      }
+      renderAllLists();
+      document.getElementById('modal-location').classList.add('hidden');
+      showToast(`Location: ${cityLabel}`);
+    }
+
+    function openAddShopModal() {
+      document.getElementById('modal-add-shop').classList.remove('hidden');
+      STATE.addShopPin = { lat: STATE.userLocation.lat, lng: STATE.userLocation.lng };
+      updateAddShopCoordsBadge();
+
+      setTimeout(() => {
+        if (!addShopMap) {
+          addShopMap = L.map('add-shop-map', { zoomControl: false }).setView([STATE.addShopPin.lat, STATE.addShopPin.lng], 15);
+          addShopBaseLayerGroup = L.layerGroup().addTo(addShopMap);
+          applyMapBaseLayer(addShopBaseLayerGroup, STATE.mapStyle);
+
+          addShopDraggableMarker = L.marker([STATE.addShopPin.lat, STATE.addShopPin.lng], { draggable: true }).addTo(addShopMap);
+
+          addShopDraggableMarker.on('dragend', (e) => {
+            const pos = e.target.getLatLng();
+            STATE.addShopPin = { lat: +pos.lat.toFixed(4), lng: +pos.lng.toFixed(4) };
+            updateAddShopCoordsBadge();
+          });
+
+          addShopMap.on('click', (e) => {
+            STATE.addShopPin = { lat: +e.latlng.lat.toFixed(4), lng: +e.latlng.lng.toFixed(4) };
+            addShopDraggableMarker.setLatLng([STATE.addShopPin.lat, STATE.addShopPin.lng]);
+            updateAddShopCoordsBadge();
+          });
+        } else {
+          addShopMap.invalidateSize();
+          addShopMap.setView([STATE.addShopPin.lat, STATE.addShopPin.lng], 15);
+          addShopDraggableMarker.setLatLng([STATE.addShopPin.lat, STATE.addShopPin.lng]);
+        }
+      }, 120);
+    }
+
+    function updateAddShopCoordsBadge() {
+      document.getElementById('pin-coords-display').textContent =
+        `Pin: ${STATE.addShopPin.lat.toFixed(4)}, ${STATE.addShopPin.lng.toFixed(4)} (SRID 4326)`;
+    }
+
+    // ================= 10. EVENT LISTENERS =================
+    document.addEventListener('DOMContentLoaded', () => {
+      refreshIcons();
+      initMainMap();
+      renderAllLists();
+      renderOrdersList();
+      updateCacheCountBadges();
+      loadAllVoiceClipsFromDB();
+      // Bottom Nav Tabs
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.addEventListener('click', () => switchScreen(tab.dataset.target));
+      });
+
+      // Home Banner & Category Shortcuts
+      document.getElementById('home-open-map-banner').addEventListener('click', () => switchScreen('screen-explore'));
+      document.getElementById('home-view-all').addEventListener('click', () => switchScreen('screen-explore'));
+      document.querySelectorAll('.home-cat-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const cat = card.dataset.category;
+          STATE.selectedCategory = cat;
+          document.querySelectorAll('.category-chip').forEach(c => c.classList.toggle('active', c.dataset.category === cat));
+          renderAllLists();
+          switchScreen('screen-explore');
+        });
+      });
+
+      // Radius Chips (1km, 2km, 5km, 10km)
+      document.querySelectorAll('.radius-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          STATE.maxRadiusKm = Number(chip.dataset.radius);
+          document.querySelectorAll('.radius-chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          renderAllLists();
+        });
+      });
+
+      // Explore Category Chips
+      document.querySelectorAll('.category-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          STATE.selectedCategory = chip.dataset.category;
+          document.querySelectorAll('.category-chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          renderAllLists();
+        });
+      });
+
+      // Search Input (Product + Shop search)
+      const searchInput = document.getElementById('shop-search-input');
+      const clearBtn = document.getElementById('btn-search-clear');
+      searchInput.addEventListener('input', (e) => {
+        STATE.searchQuery = e.target.value;
+        clearBtn.classList.toggle('hidden', !STATE.searchQuery);
+        renderAllLists();
+      });
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        STATE.searchQuery = '';
+        clearBtn.classList.add('hidden');
+        renderAllLists();
+      });
+
+      // Bottom Sheet Expand / Collapse
+      const bottomSheet = document.getElementById('explore-bottom-sheet');
+      document.getElementById('sheet-handle').addEventListener('click', () => bottomSheet.classList.toggle('expanded'));
+      document.getElementById('btn-see-all').addEventListener('click', () => bottomSheet.classList.toggle('expanded'));
+      document.getElementById('btn-toggle-sheet').addEventListener('click', () => bottomSheet.classList.toggle('expanded'));
+
+      // Location Modal
+      document.getElementById('btn-location-selector').addEventListener('click', () => {
+        document.getElementById('modal-location').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-location').addEventListener('click', () => {
+        document.getElementById('modal-location').classList.add('hidden');
+      });
+      document.getElementById('opt-kano').addEventListener('click', () => {
+        setLocation(12.0022, 8.5920, 'Gezawa, Kano', 'opt-kano');
+      });
+      document.getElementById('opt-lagos').addEventListener('click', () => {
+        setLocation(6.5173, 3.3764, 'Yaba, Lagos', 'opt-lagos');
+      });
+      document.getElementById('opt-real-gps').addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          showToast('Geolocation not supported');
+          return;
+        }
+        showToast('Requesting GPS...');
+        navigator.geolocation.getCurrentPosition(
+          (pos) => setLocation(+pos.coords.latitude.toFixed(4), +pos.coords.longitude.toFixed(4), 'Live GPS', 'opt-real-gps'),
+          () => showToast('GPS denied — keeping current city')
+        );
+      });
+
+      // Add Shop Modal
+      document.getElementById('menu-add-shop').addEventListener('click', openAddShopModal);
+      document.getElementById('btn-close-add-shop').addEventListener('click', () => {
+        document.getElementById('modal-add-shop').classList.add('hidden');
+      });
+      document.getElementById('form-add-shop').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newShop = {
+          id: 'shop-' + Date.now(),
+          name: document.getElementById('add-shop-name').value.trim(),
+          category: document.getElementById('add-shop-category').value,
+          lat: STATE.addShopPin.lat,
+          lng: STATE.addShopPin.lng,
+          rating: 5.0,
+          isOpen: true,
+          claimed: true,
+          phone: document.getElementById('add-shop-phone').value.trim(),
+          address: document.getElementById('add-shop-address').value.trim(),
+          photo: document.getElementById('add-shop-photo').value.trim() || 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=800',
+          saved: true,
+          products: [
+            { name: 'Indomie Super Pack', price: '₦8,500' },
+            { name: 'Local Provisions Pack', price: '₦2,500' }
+          ]
+        };
+        STATE.shops.unshift(newShop);
+        document.getElementById('form-add-shop').reset();
+        document.getElementById('add-shop-photo').value = 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=800';
+        document.getElementById('modal-add-shop').classList.add('hidden');
+        renderAllLists();
+        switchScreen('screen-explore');
+        setTimeout(() => {
+          mainMap.invalidateSize();
+          mainMap.flyTo([newShop.lat, newShop.lng], 16);
+        }, 120);
+        showToast(`${newShop.name} (${t('add_shop')})!`);
+      });
+
+      // Track Order Modal
+      document.getElementById('btn-close-track').addEventListener('click', () => {
+        document.getElementById('modal-track-order').classList.add('hidden');
+      });
+      document.getElementById('btn-advance-status').addEventListener('click', () => {
+        const order = STATE.orders.find(o => o.id === STATE.activeOrderId);
+        if (!order) return;
+        const nextMap = { pending: 'on_the_way', on_the_way: 'delivered', delivered: 'pending' };
+        order.status = nextMap[order.status];
+        updateTrackOrderModalUI();
+        renderOrdersList();
+        showToast(`Order ${order.id}: ${order.status.replace('_', ' ')}`);
+      });
+
+      // Profile & Notification buttons
+      document.getElementById('btn-notifications').addEventListener('click', () => showToast('No new notifications'));
+      document.getElementById('btn-edit-profile').addEventListener('click', () => showToast('Profile editing ready'));
+      document.getElementById('menu-my-shops').addEventListener('click', () => switchScreen('screen-saved'));
+      document.getElementById('menu-settings').addEventListener('click', () => showToast('OSRM + Local Cache Active'));
+      document.getElementById('menu-clear-cache').addEventListener('click', clearAllCachedRoutes);
+      document.getElementById('menu-voice-studio').addEventListener('click', openVoiceStudioModal);
+      document.getElementById('btn-close-voice-studio').addEventListener('click', () => {
+        stopActiveRecording();
+        document.getElementById('modal-voice-studio').classList.add('hidden');
+      });
+      document.getElementById('menu-help').addEventListener('click', () => showToast('NearMe Support: support@nearme.ng'));
+      document.getElementById('menu-logout').addEventListener('click', () => showToast('Signed out'));
+    });
+
+    window.addEventListener('load', refreshIcons);
+  </script>
+</body>
+</html>
